@@ -1,0 +1,2 @@
+Flask app loaded at 2026-04-07 20:14:33.755220
+Code includes debug logging for /chat/send endpoint

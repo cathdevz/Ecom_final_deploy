@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STRAVO - Checkout</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='checkout.css') }}?v=2">
+    <link rel="stylesheet" href="{{ url_for('static', filename='message_buyer.css') }}?v=1" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='buyer_popup_styles.css') }}" />
+ </head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="header-left d-flex align-items-center gap-2">
+                <button id="backBtn" class="back-btn-checkout" aria-label="Go Back" title="Go Back">
+                    ‹
+                </button>
+                <nav class="breadcrumb">
+                    <a href="{{ url_for('cart_view') }}">CART</a>
+                </nav>
+            </div>
+                <div class="header-center">
+                    <div class="logo">
+                        <h1>STRAVO</h1>
+                    </div>
+                </div>
+            <div class="header-right">
+                <div class="header-icons">
+                    <button class="icon-badge chat-trigger" aria-label="Chat Support" title="Chat with us">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                        </svg>
+                        <span id="message-count" class="badge" style="display: none; position: absolute; top: -4px; right: -4px; width: 24px; height: 24px; background-color: rgba(239, 68, 68, 0.8); color: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border: 2px solid rgba(10, 10, 15, 0.95);">0</span>
+                    </button>
+                    <a href="{{ url_for('wishlist') }}" class="icon-badge" aria-label="Wishlist" title="View Wishlist" style="color: black; font-size: 1.25rem; text-decoration: none;">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px;">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </a>
+                    <a href="{{ url_for('ongoing_orders') }}" aria-label="Account" style="color: black; font-size: 1.25rem; text-decoration: none;">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm8 8a8 8 0 0 0-16 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+                    </a>
+                </div>
+            </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        {% if error %}
+        <div class="alert alert-danger" style="margin: 20px 0; padding: 15px; background-color: #f8d7da; border: 1px solid #f5c6cb; border-radius: 4px; color: #721c24;">
+            <strong>Error:</strong> {{ error }}
+        </div>
+        {% endif %}
+        <form id="checkoutForm" action="{{ url_for('checkout') }}" method="post">
+        <div class="checkout-container">
+            <!-- Left Section - Shipping Address -->
+            <div class="left-section">
+                <div class="section">
+                    <h2 class="section-title">Shipping Address</h2>
+                    
+                    <div class="form-container">
+                        <div class="form-row">
+                            <label>Full Name <span class="required">*</span></label>
+                            <input type="text" class="form-control" name="full_name" placeholder="Enter your full name" value="{{ full_name or '' }}" required>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Phone Number <span class="required">*</span></label>
+                            <div class="phone-input">
+                                <span class="country-code">🇵🇭 +63</span>
+                                <input type="text" class="form-control" name="phone" placeholder="********" value="{{ phone or '' }}" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <label>Email address (optional)</label>
+                            <input type="email" class="form-control" name="email" placeholder="Enter your email" value="{{ email or '' }}">
+                        </div>
+
+                        <!-- Address Selection Button -->
+                        <div class="form-row">
+                            <label>Address <span class="required">*</span></label>
+                            <button type="button" id="addressSelector" class="address-selector-btn">
+                                <span id="selectedAddress">{{ address or 'Select Region, Province, City, Barangay' }}</span>
+                                <i class="chevron-icon">▼</i>
+                            </button>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: 1fr 180px; gap: 15px;">
+                            <div class="form-row">
+                                <label>Complete Street Address <span class="required">*</span></label>
+                                <input type="text" class="form-control" id="completeAddress" name="street" placeholder="Enter house no., street name, building (e.g., 123 Main St, Unit 4B)" value="{{ street or '' }}" required>
+                            </div>
+
+                            <div class="form-row">
+                                <label>Postal Code <span class="required">*</span></label>
+                                <input type="text" class="form-control" name="postal_code" placeholder="Enter postal code" value="{{ postal_code or '' }}" maxlength="4" required>
+                            </div>
+                        </div>
+
+                        <input type="hidden" id="addressHidden" name="address" value="{{ address or '' }}">
+                        <input type="hidden" name="shipping_method" value="cod">
+
+                        <div class="form-row">
+                            <label>Order notes (optional)</label>
+                            <textarea class="form-control" rows="3" placeholder="Share your notes"></textarea>
+                        </div>
+                    </div>
+
+                    <!-- Payment Method -->
+                    <div class="payment-section">
+                        <h3>Mode of Payment:</h3>
+                        <div class="payment-options">
+                            <label class="payment-option selected">
+                                <input type="radio" name="payment" value="cod" checked>
+                                <span class="payment-icons">
+                                    <i class="bi bi-cash-coin"></i>
+                                    <span>Cash on Delivery (COD)</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Right Section - Order Summary -->
+            <div class="right-section">
+                <div class="order-summary">
+                    <h2 class="section-title">Order Summary</h2>
+                    
+                    <div class="products-scroll-container">
+                        {% set items_by_seller = {} %}
+                        {% for it in items %}
+                            {% set seller_id = it.seller_id|default(0)|string %}
+                            {% set seller_name = it.seller_name|default('Unknown Seller') %}
+                            {% if seller_id not in items_by_seller %}
+                                {% set _ = items_by_seller.update({seller_id: {'name': seller_name, 'products': []}}) %}
+                            {% endif %}
+                            {% set _ = items_by_seller[seller_id]['products'].append(it) %}
+                        {% endfor %}
+                        
+                        {% for seller_id in items_by_seller.keys() %}
+                        {% set seller_data = items_by_seller[seller_id] %}
+                        <div class="seller-group" style="margin-bottom: 2px; border-bottom: 1px solid rgba(255, 255, 255, 0.1); padding-bottom: 2px;">
+                            <div class="seller-label" style="font-weight: 600; font-size: 0.95rem; color: rgba(255, 255, 255, 0.9); margin-bottom: 2px; padding: 4px 8px; background: rgba(60, 60, 60, 0.5); border-radius: 4px; border: 1px solid rgba(255, 255, 255, 0.15);">
+                                <i class="bi bi-shop" style="margin-right: 6px;"></i>{{ seller_data.name }}
+                            </div>
+                            {% for it in seller_data.products %}
+                            <div class="product-item">
+                                <div class="product-image">
+                                    <img src="{{ it.image_url or url_for('static', filename='images/MAN.jpg') }}" alt="{{ it.product_name }}">
+                                </div>
+                                <div class="product-details">
+                                    <h4>{{ it.product_name }}</h4>
+                                    {% if it.selected_color or it.selected_size %}
+                                    <div class="product-variants" style="font-size: 0.85rem; color: rgba(255, 255, 255, 0.6); margin: 4px 0;">
+                                        {% if it.selected_color %}
+                                        <span style="margin-right: 8px;">Color: <strong>{{ it.selected_color }}</strong></span>
+                                        {% endif %}
+                                        {% if it.selected_size %}
+                                        <span>Size: <strong>{{ it.selected_size }}</strong></span>
+                                        {% endif %}
+                                    </div>
+                                    {% endif %}
+                                    <div class="quantity-display">
+                                        <span class="quantity">Qty: {{ it.qty }}</span>
+                                    </div>
+                                    <div class="quantity-display">
+                                        <span class="quantity">₱{{ '%.2f' % it.line_total }}</span>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                            <!-- Shipping fee for this seller -->
+                            <div class="product-item">
+                                <div class="product-image" style="visibility: hidden;"></div>
+                                <div class="product-details">
+                                    <div class="quantity-display">
+                                        <span class="quantity">₱50.00 [Shipping fee]</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+
+                    <!-- Order Breakdown -->
+                    <div class="order-breakdown">
+                        <div class="breakdown-row">
+                            <span>Item(s) total ({{ items|length }})</span>
+                            <span>₱{{ '%.2f' % subtotal }}</span>
+                        </div>
+                        <div class="breakdown-row total-shipping">
+                            <span>Total Shipping</span>
+                            <span>₱{{ '%.2f' % shipping }}</span>
+                        </div>
+                        <div class="breakdown-row total">
+                            <span><strong>Total</strong></span>
+                            <span><strong>₱{{ '%.2f' % total }}</strong></span>
+                        </div>
+                    </div>
+
+                    <button type="button" class="place-order-btn" id="submitBtn">
+                        <span>Place Order</span>
+                        <i class="bi bi-arrow-right"></i>
+                    </button>
+                </div>
+            </div>
+
+        <!-- Result Display -->
+        <div class="result-section" id="resultSection" style="display: none;">
+            <div class="section">
+                <div class="section-header">
+                    <span class="section-title">Selected Address</span>
+                </div>
+                <div class="result-content" id="resultContent"></div>
+            </div>
+        </div>
+        </div>
+        </form>
+    </div>
+
+    <!-- Address Selection Modal -->
+    <div id="addressModal" class="modal-overlay" style="display: none;">
+        <div class="modal-container">
+            <div class="modal-header">
+                <button class="back-btn" id="modalBack">←</button>
+                <h3 id="modalTitle">Select Address</h3>
+                <button class="close-btn" id="modalClose">×</button>
+            </div>
+            
+            <div class="search-container">
+                <input type="text" id="locationSearch" class="search-input" placeholder="Search City, District, Barangay">
+            </div>
+            
+            <div class="modal-content">
+                <!-- Breadcrumb -->
+                <div class="breadcrumb" id="breadcrumb">
+                    <span class="breadcrumb-item active" data-level="region">Region</span>
+                </div>
+                
+                <!-- Selected Items Display -->
+                <div class="selected-section" id="selectedSection" style="display: none;">
+                    <div class="section-title">Selected</div>
+                    <div class="selected-items" id="selectedItems"></div>
+                    <button class="reset-btn" id="resetSelection">Reset</button>
+                </div>
+                
+                <!-- Location List -->
+                <div class="location-list" id="locationList">
+                    <!-- Items will be populated here -->
+                </div>
+                
+                <!-- Confirm Button -->
+                <div class="modal-footer" id="modalFooter" style="display: none;">
+                    <button class="confirm-btn" id="confirmSelection">Confirm Selection</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    {% include '_message_buyer.html' %}
+
+    <script src="{{ url_for('js_file', filename='message_buyer.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='message_count_realtime.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='buyer_popup_utils.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='checkout.js') }}"></script>
+    <script>
+        // Back button logic - go back to cart
+        document.addEventListener('DOMContentLoaded', function() {
+            const backBtn = document.getElementById('backBtn');
+            if (backBtn) {
+                backBtn.addEventListener('click', function() {
+                    // Always go back to cart from checkout
+                    window.location.href = '{{ url_for("cart_view") }}';
+                });
+            }
+        });
+    </script>
+</body>
+</html>

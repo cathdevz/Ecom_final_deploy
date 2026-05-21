@@ -1,0 +1,98 @@
+{% extends "rider_base.html" %}
+
+{% block title %}Rider Orders{% endblock %}
+
+{% block header_title %}Available Orders{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='rider_orders.css') }}" />
+{% endblock %}
+
+{% block content %}
+
+<div class="order-page-container">
+  <div class="order-header-row">
+    <div class="order-tabs">
+      <button class="tab is-active" data-status="available">Available</button>
+      <button class="tab" data-status="accepted">My Orders</button>
+      <button class="tab" data-status="picked-up">In Transit</button>
+      <button class="tab" data-status="delivered">Delivered</button>
+      <button class="tab" data-status="completed">Completed</button>
+    </div>
+    <div class="rider-status">
+      <span class="status-indicator online">●</span>
+      <span class="status-text">Available</span>
+    </div>
+  </div>
+  <div class="order-table-container">
+    <div class="order-table-header">
+      <div>Order ID</div>
+      <div>Pickup Location</div>
+      <div>Delivery Address</div>
+      <div>Customer</div>
+      <div>Fee</div>
+      <div>Action</div>
+    </div>
+    <div class="orders-loading" id="ordersLoading" style="display: none;">
+      <i class="bi bi-arrow-repeat"></i> Loading orders...
+    </div>
+    <div class="orders-list" id="ordersList">
+      <!-- Sample available order -->
+      <div class="order-row available-order" data-order-id="ORD001">
+        <div class="order-id">#ORD001</div>
+        <div class="pickup-location">
+          <i class="bi bi-geo-alt"></i>
+          <span>SM Mall, Quezon City</span>
+        </div>
+        <div class="delivery-address">
+          <i class="bi bi-house"></i>
+          <span>123 Main St, Barangay 1</span>
+        </div>
+        <div class="customer-info">
+          <div class="customer-name">Juan Dela Cruz</div>
+          <div class="customer-phone">09123456789</div>
+        </div>
+        <div class="fee">₱50</div>
+        <div class="action">
+          <button class="accept-btn" onclick="acceptOrder('ORD001')">
+            <i class="bi bi-check-circle"></i>
+            Accept
+          </button>
+        </div>
+      </div>
+
+      <!-- Sample accepted order -->
+      <div class="order-row accepted-order" data-order-id="ORD002" style="display: none;">
+        <div class="order-id">#ORD002</div>
+        <div class="pickup-location">
+          <i class="bi bi-geo-alt"></i>
+          <span>Robinsons Mall, Manila</span>
+        </div>
+        <div class="delivery-address">
+          <i class="bi bi-house"></i>
+          <span>456 Oak St, Barangay 2</span>
+        </div>
+        <div class="customer-info">
+          <div class="customer-name">Maria Santos</div>
+          <div class="customer-phone">09876543210</div>
+        </div>
+        <div class="fee">₱45</div>
+        <div class="action">
+          <button class="pickup-btn" onclick="markPickedUp('ORD002')">
+            <i class="bi bi-box-seam"></i>
+            Picked Up
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="order-table-empty" id="emptyState" style="display: none;">
+      <span>No orders available</span>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('js_file', filename='rider_orders_realtime.js') }}"></script>
+<script src="{{ url_for('js_file', filename='rider_orders.js') }}"></script>
+{% endblock %}

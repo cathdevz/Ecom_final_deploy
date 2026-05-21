@@ -1,0 +1,6 @@
+{
+    "kiroAgent.configureMCP": "Disabled",
+    "kiroAgent.agentAutonomy": "Supervised",
+    "html.autoClosingTags": false,
+    "python-envs.defaultEnvManager": "ms-python.python:system"
+}

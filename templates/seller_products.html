@@ -1,0 +1,1849 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Seller Products</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sauce+One:wght@400&display=swap" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='seller_table_containers_base.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='seller_products.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='add-product-responsive.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='message_button.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='seller_product_notification.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='buyer_popup_styles.css') }}" />
+    <style>
+      /* Edit Product Modal Styles */
+      .modal {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.7);
+        z-index: 1000;
+        justify-content: center;
+        align-items: center;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
+      }
+      
+      .modal .edit-product-modal,
+      #editModal .modal-content {
+        max-width: 900px !important;
+        width: 80% !important;
+        max-height: 95vh !important;
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(30px) saturate(180%);
+        -webkit-backdrop-filter: blur(30px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 20px;
+        box-shadow: 0 18px 48px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+      
+      .edit-product-modal .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 24px 32px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        color: #ffffff;
+      }
+      
+      .edit-product-modal .modal-header h2 {
+        margin: 0;
+        font-size: 1.75rem;
+        font-weight: 700;
+        font-family: "Orbitron", sans-serif;
+        letter-spacing: 0.05em;
+        color: #ffffff;
+      }
+      
+      .edit-product-modal .modal-header .close {
+        font-size: 32px;
+        cursor: pointer;
+        color: #ffffff !important;
+        opacity: 1;
+        transition: all 0.2s;
+        line-height: 1;
+        font-weight: 300;
+      }
+      
+      .edit-product-modal .modal-header .close:hover {
+        color: #ffffff !important;
+        transform: scale(1.1);
+      }
+      
+      .edit-product-modal .modal-body {
+        padding: 32px;
+        overflow-y: auto;
+        flex: 1;
+        color: #ffffff;
+        font-family: "Inter", sans-serif;
+      }
+      
+      .edit-product-modal .form-label {
+        font-weight: 700;
+        color: #ffffff;
+        margin-bottom: 10px;
+        font-size: 0.9rem;
+        font-family: "Inter", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+      }
+      
+      .edit-product-modal .form-control,
+      .edit-product-modal .form-select {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 10px;
+        padding: 12px 16px;
+        font-size: 0.95rem;
+        color: #ffffff !important;
+        font-family: "Inter", sans-serif;
+        transition: all 0.15s ease;
+      }
+      
+      .edit-product-modal .form-control::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+      }
+      
+      .edit-product-modal .form-control::-webkit-input-placeholder {
+        color: rgba(255, 255, 255, 0.4);
+      }
+      
+      .edit-product-modal .form-control:-moz-placeholder {
+        color: rgba(255, 255, 255, 0.4);
+      }
+      
+      .edit-product-modal .form-control::-moz-placeholder {
+        color: rgba(255, 255, 255, 0.4);
+      }
+      
+      .edit-product-modal .form-control:-ms-input-placeholder {
+        color: rgba(255, 255, 255, 0.4);
+      }
+      
+      .edit-product-modal .form-control:focus,
+      .edit-product-modal .form-select:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.3);
+        box-shadow: none;
+        outline: none;
+        color: #ffffff !important;
+      }
+      
+      .edit-product-modal .form-select option {
+        background: #1a1a1f;
+        color: #ffffff;
+      }
+      
+      .edit-product-modal .form-select option:checked {
+        background: rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+      }
+      
+      .edit-product-modal .form-group {
+        margin-bottom: 20px;
+      }
+      
+      /* Image Upload Container */
+      .edit-product-modal .image-upload-container {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        padding: 20px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 2px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        min-height: 140px;
+        align-items: flex-start;
+        align-content: flex-start;
+      }
+      
+      /* Image Preview Styling */
+      .edit-product-modal .image-container {
+        position: relative;
+        display: inline-block;
+        width: 80px;
+        height: 80px;
+        border-radius: 8px;
+        overflow: hidden;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+      
+      .edit-product-modal .preview-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center;
+        border-radius: 8px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+      }
+      
+      /* Add Image Button */
+      .edit-product-modal .add-image-btn {
+        width: 80px;
+        height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 2px dashed rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s;
+        color: rgba(255, 255, 255, 0.6);
+        font-size: 2rem;
+        margin: 0;
+        flex-shrink: 0;
+        line-height: 1;
+        padding: 0;
+      }
+      
+      .edit-product-modal .add-image-btn:hover {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.4);
+        color: #ffffff;
+        transform: scale(1.05);
+      }
+      
+      .edit-product-modal .add-image-btn i {
+        font-size: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-top: 18px;
+      }
+      
+      .edit-product-modal .btn-sm {
+        padding: 4px 8px;
+        font-size: 0.75rem;
+        border-radius: 4px;
+      }
+      
+      .edit-product-modal .badge {
+        font-size: 0.7rem;
+        padding: 4px 8px;
+        border-radius: 4px;
+      }
+      
+      /* Size Checkboxes */
+      .edit-product-modal .size-option {
+        display: inline-flex;
+        align-items: center;
+        margin-right: 15px;
+        margin-bottom: 10px;
+        padding: 10px 14px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 999px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        color: #ffffff;
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      
+      .edit-product-modal .size-option:hover {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+      
+      .edit-product-modal .form-check-input {
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        cursor: pointer;
+      }
+      
+      .edit-product-modal .form-check-input:checked {
+        background: #ffffff;
+        border-color: #ffffff;
+      }
+      
+      .edit-product-modal .form-check-input:focus {
+        border-color: rgba(255, 255, 255, 0.5);
+        box-shadow: 0 0 0 0.25rem rgba(107, 126, 255, 0.25);
+      }
+      
+      .edit-product-modal .size-checkbox:checked + .form-check-label {
+        font-weight: 600;
+        color: #ffffff;
+      }
+      
+      /* Color Input Groups */
+      .edit-product-modal .color-input-group {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 10px;
+        transition: all 0.15s ease;
+      }
+      
+      .edit-product-modal .color-input-group:hover {
+        background: rgba(255, 255, 255, 0.08);
+        border-color: rgba(255, 255, 255, 0.15);
+      }
+      
+      .edit-product-modal .color-name-input {
+        flex: 1;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 8px;
+        padding: 8px 12px;
+        color: #ffffff;
+        font-family: "Inter", sans-serif;
+        transition: all 0.15s ease;
+      }
+      
+      .edit-product-modal .color-name-input::placeholder {
+        color: rgba(255, 255, 255, 0.4);
+      }
+      
+      .edit-product-modal .color-name-input:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.3);
+        outline: none;
+      }
+      
+      .edit-product-modal .color-preview {
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        cursor: pointer;
+        transition: transform 0.2s;
+      }
+      
+      .edit-product-modal .color-preview:hover {
+        transform: scale(1.1);
+        border-color: rgba(255, 255, 255, 0.4);
+      }
+      
+      .edit-product-modal .remove-color-btn {
+        width: 36px;
+        height: 36px;
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: #ffffff;
+        border-radius: 6px;
+        cursor: pointer;
+        transition: all 0.15s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      
+      .edit-product-modal .remove-color-btn:hover:not(:disabled) {
+        background: rgba(255, 255, 255, 0.15);
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+      
+      .edit-product-modal .remove-color-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      
+      #addColor:hover {
+        background: rgba(255, 255, 255, 0.15) !important;
+        border-color: rgba(255, 255, 255, 0.3) !important;
+      }
+      
+      /* Variant Stock Table */
+      .edit-product-modal .table {
+        margin-top: 20px;
+        border-radius: 12px;
+        overflow: hidden;
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      }
+      
+      .edit-product-modal .table thead {
+        background: rgba(255, 255, 255, 0.08);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        color: #ffffff;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      }
+      
+      .edit-product-modal .table th {
+        padding: 14px;
+        font-weight: 700;
+        border: none;
+        font-family: "Inter", sans-serif;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        font-size: 0.85rem;
+        color: #ffffff;
+      }
+      
+      .edit-product-modal .table td {
+        padding: 12px 14px;
+        vertical-align: middle;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+        color: #ffffff;
+      }
+      
+      .edit-product-modal .variant-stock-input {
+        width: 80px;
+        padding: 8px 10px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 6px;
+        text-align: center;
+        color: #ffffff;
+        font-family: "Inter", sans-serif;
+        transition: all 0.15s ease;
+      }
+      
+      .edit-product-modal .variant-stock-input:focus {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.3);
+        outline: none;
+      }
+      
+      /* Hide number input spinner */
+      .edit-product-modal .variant-stock-input::-webkit-outer-spin-button,
+      .edit-product-modal .variant-stock-input::-webkit-inner-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+      }
+      
+      .edit-product-modal .variant-stock-input[type=number] {
+        -moz-appearance: textfield;
+      }
+      
+      #variantStockTable th,
+      #variantStockTable td {
+        padding: 12px 14px !important;
+        vertical-align: middle !important;
+        border: none !important;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.08) !important;
+        color: #ffffff !important;
+        background: transparent !important;
+      }
+      
+      #variantStockTable thead th {
+        border-bottom: 1px solid rgba(255, 255, 255, 0.15) !important;
+        font-weight: 700 !important;
+        text-transform: uppercase !important;
+        letter-spacing: 0.06em !important;
+        font-size: 0.85rem !important;
+      }
+      
+      #colorInputs {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      
+      #selectedColors {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      
+      .color-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 12px;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+        border-radius: 8px;
+        color: #ffffff;
+        font-size: 0.9rem;
+        font-weight: 500;
+        font-family: "Inter", sans-serif;
+      }
+      
+      .color-chip-preview {
+        display: inline-block !important;
+        width: 16px !important;
+        height: 16px !important;
+        border-radius: 4px !important;
+        border: 1px solid rgba(255, 255, 255, 0.2) !important;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3) !important;
+      }
+      
+      /* Footer Buttons */
+      .edit-product-modal .border-top {
+        border-top: 2px solid #e2e8f0 !important;
+        padding-top: 20px;
+        margin-top: 30px;
+      }
+      
+      .edit-product-modal .btn-light {
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        color: #ffffff;
+        padding: 12px 28px;
+        border-radius: 10px;
+        font-weight: 600;
+        font-family: "Inter", sans-serif;
+        transition: all 0.15s ease;
+        cursor: pointer;
+      }
+      
+      .edit-product-modal .btn-light:hover {
+        background: rgba(255, 255, 255, 0.1);
+        border-color: rgba(255, 255, 255, 0.3);
+      }
+      
+      .edit-product-modal .btn-primary {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.3);
+        color: #ffffff;
+        padding: 12px 28px;
+        border-radius: 10px;
+        font-weight: 700;
+        font-family: "Inter", sans-serif;
+        transition: all 0.15s ease;
+        cursor: pointer;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      }
+      
+      .edit-product-modal .btn-primary:hover {
+        background: rgba(255, 255, 255, 0.25);
+        border-color: rgba(255, 255, 255, 0.4);
+      }
+      
+      /* Scrollbar Styling */
+      .edit-product-modal .modal-body::-webkit-scrollbar {
+        width: 8px;
+      }
+      
+      .edit-product-modal .modal-body::-webkit-scrollbar-track {
+        background: #f7fafc;
+      }
+      
+      .edit-product-modal .modal-body::-webkit-scrollbar-thumb {
+        background: #cbd5e0;
+        border-radius: 4px;
+      }
+      
+      .edit-product-modal .modal-body::-webkit-scrollbar-thumb:hover {
+        background: #a0aec0;
+      }
+      
+      /* Responsive */
+      @media (max-width: 768px) {
+        .edit-product-modal {
+          width: 100%;
+          max-width: 100%;
+          height: 100%;
+          max-height: 100%;
+          border-radius: 0;
+        }
+        
+        .edit-product-modal .modal-body {
+          padding: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    {% include '_seller_floating_sidebar.html' %}
+    <div class="seller-content-wrapper">
+      <main class="content">
+        <header class="toolbar">
+          <h1>Seller Products</h1>
+          <div class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor"/><line x1="16.5" y1="16.5" x2="22" y2="22" stroke="currentColor"/></svg>
+            <input aria-label="Search" placeholder="Search" />
+          </div>
+          <div class="brand"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Stravo" /></div>
+        </header>
+        <!-- Inalis ang tabs dito -->
+        <div class="product-page-container">
+          <div class="product-header-row">
+            <div class="product-tabs">
+              <button class="tab is-active" data-filter="all">All Products</button>
+              <button class="tab" data-filter="live">Live</button>
+              <button class="tab" data-filter="soldout">Sold out</button>
+              <button class="tab" data-filter="reviewing">Reviewing</button>
+              <button class="tab" data-filter="delisted">Delisted</button>
+              <button class="tab" data-filter="trash"><i class="bi bi-trash"></i> Trash</button>
+            </div>
+            <a href="{{ url_for('add_product') }}" class="add-product-btn">
+              <i class="bi bi-plus"></i> Add a New Product
+            </a>
+          </div>
+          <div class="product-table-container">
+            <div class="product-table-header">
+              <div>Product Name</div>
+              <div>Category</div>
+              <div>Price</div>
+              <div>Stocks</div>
+              <div>Sales</div>
+              <div>Status</div>
+              <div>Action</div>
+            </div>
+            <div class="product-table-body">
+            {% if products %}
+              {% for product in products %}
+              <div class="product-table-row" data-product-id="{{ product.product_id }}" data-status="{{ (product.status == 'live') and 'approved' or product.status }}" data-stocks="{{ product.stocks }}" data-archived="{{ 1 if product.is_archived else 0 }}">
+                <div class="product-name">{{ product.product_name }}</div>
+                <div class="product-category">{{ product.category or '-' }}</div>
+                <div class="product-price">₱{{ "%.2f"|format(product.price) }}</div>
+                <div class="product-stocks">{{ product.stocks }}</div>
+                <div class="product-sales">{{ product.sales or 0 }}</div>
+                <div class="product-status">
+                  {% if product.is_archived %}
+                    <span class="status-badge status-pending">Archived</span>
+                    {% if product.days_left is not none %}
+                      <div style="font-size:9px; margin-top:4px; color: #ffffff;">
+                        Deletes in {{ product.days_left }} day{{  's' if product.days_left != 1 else '' }}
+                      </div>
+                    {% endif %}
+                  {% elif product.status == 'sold out' %}
+                    <span class="status-badge" style="background-color: #dc3545; color: white;">Sold Out</span>
+                  {% elif product.status == 'approved' %}
+                    <span class="status-badge status-approved">Live</span>
+                  {% else %}
+                    <span class="status-badge status-pending">Reviewing</span>
+                  {% endif %}
+                </div>
+                <div class="product-actions">
+                  {% if product.is_archived %}
+                    <button class="btn-restore" data-id="{{ product.product_id }}" onclick="restoreProduct(this.dataset.id)">Restore</button>
+                    <button class="btn-destroy" data-id="{{ product.product_id }}" onclick="destroyProduct(this.dataset.id)">Delete Permanently</button>
+                  {% else %}
+                    <button class="btn-edit" data-id="{{ product.product_id }}" onclick="editProduct(this.dataset.id)">Edit</button>
+                    <button class="btn-delete" data-id="{{ product.product_id }}" onclick="deleteProduct(this.dataset.id)">Delete</button>
+                  {% endif %}
+                </div>
+              </div>
+              {% endfor %}
+              <div class="product-table-empty" id="filterEmptyState" style="display:none;">
+                <span>No products in this tab.</span>
+              </div>
+            {% else %}
+              <div class="product-table-empty">
+                <span>No products yet.</span>
+              </div>
+            {% endif %}
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+    
+    <!-- Edit Product Modal -->
+    <div class="modal" id="editModal" style="display:none;">
+      <div class="modal-content edit-product-modal">
+        <div class="modal-header">
+          <h2>Edit Product</h2>
+          <span class="close" onclick="closeEditModal()">&times;</span>
+        </div>
+        <div class="modal-body">
+          <form id="editProductForm" onsubmit="return false;">
+            <input type="hidden" id="editProductId">
+            
+            <div class="row mb-4">
+              <div class="col-md-6">
+                <div class="form-group mb-3">
+                  <label for="edit_product_name" class="form-label fw-bold">Product Name <span class="text-danger">*</span></label>
+                  <input type="text" class="form-control" id="edit_product_name" required>
+                </div>
+                
+                <div class="form-group mb-3">
+                  <label for="edit_price" class="form-label fw-bold">Price (₱) <span class="text-danger">*</span></label>
+                  <input type="number" class="form-control" id="edit_price" step="0.01" min="0" required>
+                </div>
+                
+                <div class="form-group mb-3">
+                  <label for="edit_category" class="form-label fw-bold">Category <span class="text-danger">*</span></label>
+                  <select class="form-select" id="edit_category" required>
+                    <option value="">Select a category</option>
+                    <option value="Suits & Blazers">Suits & Blazers</option>
+                    <option value="Casual Shirts">Casual Shirts</option>
+                    <option value="Pants">Pants</option>
+                    <option value="Outerwear & Jackets">Outerwear & Jackets</option>
+                    <option value="Activewear & Fitness Gear">Activewear & Fitness Gear</option>
+                    <option value="Shoes">Shoes</option>
+                    <option value="Accessories">Accessories</option>
+                    <option value="Grooming Products">Grooming Products</option>
+                  </select>
+                </div>
+                
+                <div class="form-group mb-3">
+                  <label for="edit_description" class="form-label fw-bold">Description</label>
+                  <textarea class="form-control" id="edit_description" rows="3"></textarea>
+                </div>
+              </div>
+              
+              <div class="col-md-6">
+                <div class="form-group mb-3">
+                  <label class="form-label fw-bold">Product Images <span class="text-danger">*</span></label>
+                  <small class="d-block mb-2" style="color: rgba(255, 255, 255, 0.6); font-size: 9px; text-transform: uppercase; letter-spacing: 0.06em;">Upload up to 6 images. First image will be the main display.</small>
+                  <div class="image-upload-container">
+                    <div class="d-flex flex-wrap gap-2" id="imagePreviews">
+                      <!-- Image previews will be added here -->
+                    </div>
+                    <label class="add-image-btn" for="edit_images" title="Add more images">
+                      <i class="bi bi-plus"></i>
+                    </label>
+                    <input type="file" id="edit_images" class="d-none" accept="image/*" multiple>
+                  </div>
+                </div>
+
+                <!-- Simple Stock Field (for products without variants) -->
+                <div class="form-group mb-3" id="simpleStockSection" style="border-top: 2px solid rgba(255, 255, 255, 0.2) !important; padding-top: 24px !important; margin-top: 24px !important; margin-bottom: 16px !important;">
+                  <label for="edit_simple_stock" class="form-label fw-bold" style="font-size: 10px !important; text-transform: uppercase !important; letter-spacing: 0.06em !important; margin-bottom: 8px !important; display: block !important;">Stock Quantity</label>
+                  <input type="number" class="form-control" id="edit_simple_stock" name="simple_stock" min="0" value="0" placeholder="Enter stock quantity" style="margin-bottom: 8px !important;">
+                  <small style="color: rgba(255, 255, 255, 0.6) !important; display: block !important; margin-top: 6px !important; font-size: 9px !important;">Use this field if you don't have variants (sizes/colors).</small>
+                </div>
+              </div>
+            </div>
+            
+            <div class="row">
+              <div class="col-12">
+                <div class="form-group mb-3" id="sizesSection">
+                  <label class="form-label fw-bold" style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;">Available Sizes</label>
+                  <div class="d-flex flex-wrap gap-2" id="sizesContainer">
+                    <!-- Size checkboxes will be added here -->
+                  </div>
+                </div>
+                
+                <div class="form-group mb-3">
+                  <label class="form-label fw-bold" style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.06em;">Available Colors</label>
+                  <div id="colorInputs">
+                    <!-- Color input groups will be added here -->
+                  </div>
+                  <div class="selected-colors" id="selectedColors"></div>
+                  <button type="button" id="addColor" style="display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #ffffff; border: 1px solid rgba(255, 255, 255, 0.2); border-radius: 10px; font-weight: 700; font-family: 'Inter', sans-serif; cursor: pointer; transition: all 0.15s ease; margin-top: 10px !important; margin-bottom: 24px !important; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.85rem;">
+                    <i class="bi bi-plus-circle"></i> Add Another Color
+                  </button>
+                </div>
+                
+                <!-- Color-Size Stock Grid -->
+                <div class="form-group mb-3" id="variantStockSection" style="display: none;">
+                  <label class="form-label fw-bold">Stock by Color & Size <span class="text-danger">*</span></label>
+                  <div class="table-responsive">
+                    <table id="variantStockTable" style="width: 100%; border-collapse: collapse; border-radius: 12px; overflow: hidden; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);">
+                      <thead style="background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); color: #ffffff; border-bottom: 1px solid rgba(255, 255, 255, 0.15);">
+                        <tr id="variantHeaderRow">
+                          <th style="padding: 14px; font-weight: 700; border: none; font-family: 'Inter', sans-serif; text-transform: uppercase; letter-spacing: 0.06em; font-size: 0.85rem; color: #ffffff;">Color</th>
+                          <!-- Size headers will be injected dynamically -->
+                        </tr>
+                      </thead>
+                      <tbody id="variantStockBody" style="color: #ffffff;">
+                        <!-- Dynamic rows will be inserted here -->
+                      </tbody>
+                    </table>
+                  </div>
+                  <small style="color: #ffffff; display: block; margin-top: 12px;">Enter stock quantity for each color-size combination. Leave empty or 0 for unavailable combinations.</small>
+                </div>
+              </div>
+            </div>
+            
+            <div class="d-flex justify-content-end gap-2 border-top pt-3 mt-3">
+              <button type="button" class="btn btn-light" onclick="closeEditModal()">Cancel</button>
+              <button type="button" class="btn btn-primary" id="saveEditBtn">Save Changes</button>
+            </div>
+          </form>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Color Picker Template (hidden) -->
+    <template id="colorFieldTemplate">
+      <div class="color-field d-flex align-items-center mb-2">
+        <input type="color" class="form-control form-control-color" style="width: 40px; height: 38px;">
+        <input type="text" class="form-control ms-2" placeholder="Color name" style="flex: 1;">
+        <button type="button" class="btn btn-sm btn-outline-danger ms-2 remove-color">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </template>
+    
+    <!-- Size Field Template (hidden) -->
+    <template id="sizeFieldTemplate">
+      <div class="size-field d-flex align-items-center mb-2">
+        <select class="form-select" style="width: 120px;">
+          <option value="XS">XS</option>
+          <option value="S">S</option>
+          <option value="M">M</option>
+          <option value="L">L</option>
+          <option value="XL">XL</option>
+          <option value="XXL">XXL</option>
+        </select>
+        <input type="number" class="form-control ms-2" placeholder="Qty" min="0" style="width: 100px;">
+        <button type="button" class="btn btn-sm btn-outline-danger ms-2 remove-size">
+          <i class="bi bi-trash"></i>
+        </button>
+      </div>
+    </template>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="buyer-confirm-backdrop" id="deleteModalBackdrop" style="display: none;"></div>
+    <div class="buyer-confirm-modal" id="deleteModal" style="display: none;">
+      <div class="buyer-confirm-content">
+        <div class="buyer-confirm-header">
+          <h2 class="buyer-confirm-title">Move to Trash</h2>
+          <button class="buyer-confirm-close" onclick="closeDeleteModal()" aria-label="Close">×</button>
+        </div>
+        <div class="buyer-confirm-body">
+          <p class="buyer-confirm-message">Are you sure you want to move this product to Trash? You can restore it later from the Trash tab.</p>
+        </div>
+        <div class="buyer-confirm-footer">
+          <button class="buyer-confirm-cancel" onclick="closeDeleteModal()">Cancel</button>
+          <button class="buyer-confirm-ok" id="confirmDeleteBtn">Delete</button>
+        </div>
+      </div>
+    </div>
+
+    {% include '_message_button.html' %}
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('js_file', filename='buyer_popup_utils.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='seller_products.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='logout_modal.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='message_button.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='seller_product_notification.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='table_search.js') }}"></script>
+    
+    <script>
+      // Global variables for edit modal
+      let currentEditProductId = null;
+      let newImageFiles = []; // Store new image files to upload
+      
+      // Direct functions to ensure edit/delete buttons work
+      function editProduct(productId) {
+        console.log('Edit product function called for ID:', productId);
+        
+        // Convert to number if it's a string
+        const id = parseInt(productId);
+        if (!id || isNaN(id)) {
+          alert('Error: Invalid Product ID');
+          return;
+        }
+        
+        // Test if modal exists
+        const modal = document.getElementById('editModal');
+        if (!modal) {
+          alert('Edit modal not found in DOM');
+          return;
+        }
+        
+        console.log('Opening edit modal...');
+        openEditModal(id);
+      }
+      
+      function deleteProduct(productId) {
+        console.log('Delete product function called for ID:', productId);
+        
+        // Convert to number if it's a string
+        const id = parseInt(productId);
+        if (!id || isNaN(id)) {
+          alert('Error: Invalid Product ID');
+          return;
+        }
+        
+        openDeleteModal(id);
+      }
+      
+      // Open edit modal and load product data
+      async function openEditModal(productId) {
+        console.log('Opening edit modal for product ID:', productId);
+        currentEditProductId = productId;
+        // Clear any previously stored new image files
+        newImageFiles = [];
+        const modal = document.getElementById('editModal');
+        if (!modal) {
+          console.error('Edit modal not found');
+          alert('Edit modal not found');
+          return;
+        }
+        
+        // Show modal first and keep it open
+        modal.style.display = 'flex';
+        console.log('Modal displayed, keeping it open...');
+        
+        try {
+          // Show loading state
+          const saveBtn = document.getElementById('saveEditBtn');
+          if (saveBtn) {
+            saveBtn.disabled = true;
+            saveBtn.textContent = 'Loading...';
+          }
+          
+          // Fetch product data
+          console.log(`Fetching product data for ID: ${productId}`);
+          
+          try {
+            console.log(`Fetching product details from: /seller/products/${productId}/details`);
+            const response = await fetch(`/seller/products/${productId}/details`, {
+              method: 'GET',
+              headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-Requested-With': 'XMLHttpRequest'
+              }
+            });
+            
+            console.log('Response status:', response.status);
+            console.log('Response ok:', response.ok);
+            console.log('Response headers:', response.headers);
+            
+            if (!response.ok) {
+              const errorText = await response.text();
+              console.error('Error response text:', errorText);
+              throw new Error(`Failed to fetch product data: ${response.status} ${response.statusText}`);
+            }
+            
+            const product = await response.json();
+            console.log('Product data received:', JSON.stringify(product, null, 2));
+            
+            if (product.error) {
+              throw new Error(product.error);
+            }
+            
+            // Populate form fields
+            populateEditForm(product);
+            console.log('Form populated successfully');
+            
+          } catch (fetchError) {
+            console.error('API fetch failed:', fetchError);
+            console.error('Error stack:', fetchError.stack);
+            // Show error to user but keep modal open
+            alert('Warning: Could not load product data. Error: ' + fetchError.message + '\\n\\nYou can still edit the product manually.');
+            // Fallback: Show modal with empty form for manual entry
+            console.log('Using fallback - showing empty form');
+            populateEditForm({
+              product_id: productId,
+              product_name: '',
+              price: '',
+              category: '',
+              description: '',
+              images: [],
+              sizes: [],
+              colors: []
+            });
+          }
+          
+        } catch (error) {
+          console.error('Error loading product data:', error);
+          alert('Error loading product data: ' + error.message);
+          // DON'T close modal on error - keep it open
+          console.log('Error occurred but keeping modal open');
+        } finally {
+          // Reset button state
+          const saveBtn = document.getElementById('saveEditBtn');
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = 'Save Changes';
+          }
+          console.log('Modal should remain open');
+        }
+      }
+      
+      // Populate edit form with product data
+      function populateEditForm(product) {
+        console.log('Populating form with product data:', product);
+        
+        // Basic fields
+        document.getElementById('editProductId').value = product.product_id || '';
+        document.getElementById('edit_product_name').value = product.product_name || '';
+        document.getElementById('edit_price').value = product.price || '';
+        document.getElementById('edit_category').value = product.category || '';
+        document.getElementById('edit_description').value = product.description || '';
+        
+        // Set simple stock field (for products without variants)
+        const simpleStockInput = document.getElementById('edit_simple_stock');
+        if (simpleStockInput) {
+          simpleStockInput.value = product.stocks || 0;
+          console.log(`Set simple stock to: ${product.stocks || 0}`);
+        }
+        
+        console.log('Basic fields populated');
+        
+        // Clear existing image previews
+        const imagePreviews = document.getElementById('imagePreviews');
+        if (imagePreviews) {
+          imagePreviews.innerHTML = '';
+          
+          // Add existing images
+          if (product.images && product.images.length > 0) {
+            console.log('Adding', product.images.length, 'images');
+            product.images.forEach((image, index) => {
+              const imageContainer = document.createElement('div');
+              imageContainer.className = 'image-container position-relative d-inline-block me-2 mb-2';
+              
+              const deleteButton = `<button type="button" class="btn btn-sm position-absolute top-0 end-0 delete-existing-image" onclick="removeExistingImage(${image.image_id})" style="width: 28px; height: 28px; padding: 0; font-size: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: transparent; color: #ffffff; border: none;"><i class="bi bi-x-circle-fill"></i></button>`;
+              const primaryBadge = image.is_primary ? 
+                '<span class="badge bg-success position-absolute bottom-0 start-0" style="border-radius: 4px; padding: 4px 8px; font-size: 0.7rem;">Primary</span>' : 
+                `<button type="button" class="btn btn-sm btn-primary position-absolute bottom-0 start-0 set-primary-image" onclick="setPrimaryImage(${image.image_id})" style="padding: 2px 6px; font-size: 0.7rem; border-radius: 4px;">Set Primary</button>`;
+              
+              imageContainer.innerHTML = `
+                <img src="/static/uploads/${image.image_url}" class="preview-image" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+                ${deleteButton}
+                ${primaryBadge}
+              `;
+              imagePreviews.appendChild(imageContainer);
+            });
+            
+            // Check image limit after populating
+            setTimeout(() => {
+              if (typeof checkImageLimit === 'function') {
+                checkImageLimit();
+              }
+            }, 100);
+          } else {
+            console.log('No images found for product');
+          }
+        }
+        
+        // Setup sizes based on category
+        const category = product.category || '';
+        setupSizesForCategory(category);
+        
+        // Check sizes that exist in product
+        if (product.sizes && Array.isArray(product.sizes) && product.sizes.length > 0) {
+          console.log('Checking', product.sizes.length, 'sizes');
+          product.sizes.forEach((s) => {
+            const size = s.size_name || s.size || '';
+            const checkbox = document.getElementById(`size-${size}`);
+            if (checkbox) {
+              checkbox.checked = true;
+            }
+          });
+        }
+        
+        // Clear and populate colors
+        const colorInputs = document.getElementById('colorInputs');
+        if (colorInputs) {
+          colorInputs.innerHTML = '';
+          
+          let colorsAdded = 0;
+          if (product.colors && Array.isArray(product.colors) && product.colors.length > 0) {
+            console.log('Adding', product.colors.length, 'colors');
+            product.colors.forEach(color => {
+              addColorField(color.color_code || '#000000', color.color_name || '');
+              colorsAdded++;
+            });
+          }
+          
+          // Add at least one color field if none exist
+          if (colorsAdded === 0) {
+            console.log('No colors found, adding default color field');
+            addColorField('#000000', '');
+          }
+        }
+        
+        // Update variant grid after populating
+        setTimeout(() => {
+          updateVariantStockGrid();
+          
+          // Wait for grid to render, then populate stock values
+          setTimeout(() => {
+            if (product.variants && Array.isArray(product.variants) && product.variants.length > 0) {
+              console.log('=== POPULATING VARIANT STOCKS ===');
+              console.log('Total variants:', product.variants.length);
+              
+              const inputs = document.querySelectorAll('.variant-stock-input');
+              console.log('Total inputs found:', inputs.length);
+              
+              // Create map for quick lookup
+              const variantMap = {};
+              product.variants.forEach(v => {
+                const key = `${v.color_name}|${v.size_name}`;
+                variantMap[key] = v.stock || 0;
+                console.log(`DB variant: ${key} = ${v.stock}`);
+              });
+              
+              // Populate inputs
+              let populated = 0;
+              inputs.forEach(input => {
+                const key = `${input.dataset.color}|${input.dataset.size}`;
+                if (variantMap.hasOwnProperty(key)) {
+                  input.value = variantMap[key];
+                  populated++;
+                  console.log(`✓ Set ${key} = ${variantMap[key]}`);
+                }
+              });
+              
+              console.log(`Populated ${populated}/${inputs.length} inputs`);
+            } else {
+              console.log('No variants data');
+            }
+          }, 250);
+        }, 150);
+        
+        console.log('Form population completed');
+        
+        // Setup mutual exclusivity for stock fields
+        setupEditModalStockExclusivity();
+      }
+      
+      // Setup mutual exclusivity for edit modal stock fields
+      function setupEditModalStockExclusivity() {
+        const simpleStockInput = document.getElementById('edit_simple_stock');
+        const sizeCheckboxes = document.querySelectorAll('.size-checkbox');
+        const colorNameInputs = document.querySelectorAll('input[name="color_names[]"]');
+        const variantStockInputs = document.querySelectorAll('.variant-stock-input');
+        const addColorBtn = document.getElementById('addColor');
+
+        function updateEditStockFieldStates() {
+          const hasSelectedSizes = Array.from(sizeCheckboxes).some(cb => cb.checked);
+          const hasColors = Array.from(colorNameInputs).some(input => input.value.trim() !== '');
+          const hasVariantStock = Array.from(variantStockInputs).some(input => parseInt(input.value) > 0);
+          const hasSimpleStock = simpleStockInput && parseInt(simpleStockInput.value) > 0;
+
+          // If simple stock is being used, disable entire variants section
+          if (hasSimpleStock) {
+            // Disable all size options
+            const sizeOptions = document.querySelectorAll('.size-option');
+            sizeOptions.forEach(option => {
+              option.style.opacity = '0.5';
+              option.style.cursor = 'not-allowed';
+              option.style.pointerEvents = 'none';
+            });
+            
+            sizeCheckboxes.forEach(cb => cb.disabled = true);
+            
+            // Disable all color inputs and buttons
+            colorNameInputs.forEach(input => {
+              input.disabled = true;
+              input.style.opacity = '0.5';
+              input.style.cursor = 'not-allowed';
+            });
+            
+            if (addColorBtn) {
+              addColorBtn.disabled = true;
+              addColorBtn.style.opacity = '0.5';
+              addColorBtn.style.cursor = 'not-allowed';
+              addColorBtn.style.pointerEvents = 'none';
+            }
+            
+            variantStockInputs.forEach(input => {
+              input.disabled = true;
+              input.style.opacity = '0.5';
+              input.style.cursor = 'not-allowed';
+            });
+            
+            if (simpleStockInput) {
+              simpleStockInput.disabled = false;
+              simpleStockInput.style.opacity = '1';
+              simpleStockInput.style.cursor = 'auto';
+            }
+          } else {
+            // Enable all variant controls
+            const sizeOptions = document.querySelectorAll('.size-option');
+            sizeOptions.forEach(option => {
+              option.style.opacity = '1';
+              option.style.cursor = 'pointer';
+              option.style.pointerEvents = 'auto';
+            });
+            
+            sizeCheckboxes.forEach(cb => cb.disabled = false);
+            
+            colorNameInputs.forEach(input => {
+              input.disabled = false;
+              input.style.opacity = '1';
+              input.style.cursor = 'auto';
+            });
+            
+            if (addColorBtn) {
+              addColorBtn.disabled = false;
+              addColorBtn.style.opacity = '1';
+              addColorBtn.style.cursor = 'pointer';
+              addColorBtn.style.pointerEvents = 'auto';
+            }
+            
+            variantStockInputs.forEach(input => {
+              input.disabled = false;
+              input.style.opacity = '1';
+              input.style.cursor = 'auto';
+            });
+            
+            // Disable simple stock if variants are being used
+            if ((hasSelectedSizes || hasColors || hasVariantStock) && simpleStockInput) {
+              simpleStockInput.disabled = true;
+              simpleStockInput.style.opacity = '0.5';
+              simpleStockInput.style.cursor = 'not-allowed';
+            } else if (simpleStockInput) {
+              simpleStockInput.disabled = false;
+              simpleStockInput.style.opacity = '1';
+              simpleStockInput.style.cursor = 'auto';
+            }
+          }
+        }
+
+        // Listen for changes
+        if (simpleStockInput) {
+          simpleStockInput.addEventListener('change', updateEditStockFieldStates);
+          simpleStockInput.addEventListener('input', updateEditStockFieldStates);
+        }
+        sizeCheckboxes.forEach(cb => cb.addEventListener('change', updateEditStockFieldStates));
+        colorNameInputs.forEach(input => input.addEventListener('input', updateEditStockFieldStates));
+        variantStockInputs.forEach(input => input.addEventListener('input', updateEditStockFieldStates));
+        
+        // Initial state
+        updateEditStockFieldStates();
+      }
+      
+      // Category-based size configuration
+      function getSizesForCategory(category) {
+        const clothingCategories = [
+          'Suits & Blazers',
+          'Casual Shirts',
+          'Pants',
+          'Outerwear & Jackets',
+          'Activewear & Fitness Gear'
+        ];
+        if (clothingCategories.includes(category)) {
+          return ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+        }
+        if (category === 'Shoes') {
+          return ['36', '37', '38', '39', '40', '41', '42', '43', '44', '45'];
+        }
+        if (category === 'Accessories' || category === 'Grooming Products') {
+          return ['One Size'];
+        }
+        return ['XS', 'S', 'M', 'L', 'XL', 'XXL'];
+      }
+
+      function setupSizesForCategory(category) {
+        const sizesContainer = document.getElementById('sizesContainer');
+        const sizes = getSizesForCategory(category);
+        const isOneSizeCategory = (category === 'Accessories' || category === 'Grooming Products');
+
+        if (!sizesContainer) return;
+
+        const sizesSection = document.getElementById('sizesSection');
+        if (sizesSection) {
+          if (category === 'Grooming Products') {
+            sizesSection.style.display = 'none';
+          } else {
+            sizesSection.style.display = '';
+          }
+        }
+
+        sizesContainer.innerHTML = '';
+
+        sizes.forEach(size => {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'form-check size-option';
+
+          const input = document.createElement('input');
+          input.type = 'checkbox';
+          input.className = 'form-check-input size-checkbox';
+          input.id = `size-${size}`;
+          input.name = 'sizes';
+          input.value = size;
+
+          if (isOneSizeCategory) {
+            input.checked = true;
+            input.dataset.locked = 'true';
+          }
+
+          const label = document.createElement('label');
+          label.className = 'form-check-label';
+          label.htmlFor = input.id;
+          label.textContent = size;
+
+          wrapper.appendChild(input);
+          wrapper.appendChild(label);
+          sizesContainer.appendChild(wrapper);
+        });
+
+        updateVariantStockGrid();
+      }
+
+      // Function to update the variant stock grid
+      function updateVariantStockGrid() {
+        const sizeCheckboxes = Array.from(document.querySelectorAll('.size-checkbox'));
+        const selectedSizes = sizeCheckboxes.filter(cb => cb.checked).map(cb => cb.value);
+        const allSizes = sizeCheckboxes.map(cb => cb.value);
+        const colorGroups = document.querySelectorAll('.color-input-group');
+        const variantStockSection = document.getElementById('variantStockSection');
+        const variantStockBody = document.getElementById('variantStockBody');
+        const headerRow = document.getElementById('variantHeaderRow');
+        
+        const hasColors = Array.from(colorGroups).some(group => 
+          group.querySelector('.color-name-input').value.trim()
+        );
+        
+        if (allSizes.length === 0 || !hasColors) {
+          variantStockSection.style.display = 'none';
+          return;
+        }
+        
+        variantStockSection.style.display = 'block';
+
+        if (headerRow) {
+          while (headerRow.children.length > 1) {
+            headerRow.removeChild(headerRow.lastElementChild);
+          }
+          allSizes.forEach(size => {
+            const th = document.createElement('th');
+            th.className = 'size-header';
+            th.dataset.size = size;
+            th.textContent = size;
+            th.style.display = selectedSizes.includes(size) ? '' : 'none';
+            headerRow.appendChild(th);
+          });
+        }
+        
+        variantStockBody.innerHTML = '';
+        
+        colorGroups.forEach((group, colorIndex) => {
+          const colorName = group.querySelector('.color-name-input').value.trim();
+          const colorCode = group.querySelector('.color-input').value;
+          
+          if (!colorName) return;
+          
+          const row = document.createElement('tr');
+          row.innerHTML = `
+            <td>
+              <div class="d-flex align-items-center">
+                <span class="color-chip-preview me-2" style="background-color: ${colorCode}; width: 20px; height: 20px; border-radius: 4px; display: inline-block;"></span>
+                <span>${colorName}</span>
+              </div>
+            </td>
+          `;
+          
+          allSizes.forEach(size => {
+            const cell = document.createElement('td');
+            cell.style.display = selectedSizes.includes(size) ? '' : 'none';
+            
+            const input = document.createElement('input');
+            input.type = 'number';
+            input.className = 'form-control form-control-sm variant-stock-input';
+            input.name = `variant_stock_${colorIndex}_${size}`;
+            input.placeholder = '0';
+            input.min = '0';
+            input.dataset.color = colorName;
+            input.dataset.colorCode = colorCode;
+            input.dataset.size = size;
+            
+            cell.appendChild(input);
+            row.appendChild(cell);
+          });
+          
+          variantStockBody.appendChild(row);
+        });
+      }
+
+      // Add color field
+      function addColorField(colorCode = '#000000', colorName = '') {
+        const colorInputs = document.getElementById('colorInputs');
+        const colorField = document.createElement('div');
+        colorField.className = 'color-input-group';
+        colorField.innerHTML = `
+          <input type="text" class="color-name-input" name="color_names[]" placeholder="Color name (e.g., Red, Blue)" value="${colorName}" required>
+          <div class="color-input-wrapper">
+            <div class="color-preview" style="background-color: ${colorCode};"></div>
+            <input type="color" class="color-input" name="color_codes[]" value="${colorCode}" title="Choose color">
+          </div>
+          <button type="button" class="remove-color-btn">
+            <i class="bi bi-trash"></i>
+          </button>
+        `;
+        
+        const colorInput = colorField.querySelector('.color-input');
+        const colorNameInput = colorField.querySelector('.color-name-input');
+        const removeBtn = colorField.querySelector('.remove-color-btn');
+        
+        colorInput.addEventListener('input', function() {
+          const preview = colorField.querySelector('.color-preview');
+          preview.style.backgroundColor = this.value;
+          updateSelectedColors();
+          updateVariantStockGrid();
+        });
+        
+        colorNameInput.addEventListener('input', function() {
+          updateSelectedColors();
+          updateVariantStockGrid();
+        });
+        
+        removeBtn.onclick = function() {
+          const allColorGroups = document.querySelectorAll('.color-input-group');
+          if (allColorGroups.length > 1) {
+            colorInputs.removeChild(colorField);
+            updateSelectedColors();
+            updateVariantStockGrid();
+          }
+        };
+        
+        colorInputs.appendChild(colorField);
+        updateSelectedColors();
+      }
+
+      // Update selected colors display
+      function updateSelectedColors() {
+        const selectedColorsContainer = document.getElementById('selectedColors');
+        if (!selectedColorsContainer) return;
+        
+        selectedColorsContainer.innerHTML = '';
+        const colorGroups = document.querySelectorAll('.color-input-group');
+        
+        colorGroups.forEach((group, index) => {
+          const nameInput = group.querySelector('.color-name-input');
+          const colorInput = group.querySelector('.color-input');
+          const name = nameInput.value.trim() || 'Unnamed Color';
+          const color = colorInput.value;
+          
+          if (name || color) {
+            const colorChip = document.createElement('div');
+            colorChip.className = 'color-chip';
+            colorChip.innerHTML = `
+              <span class="color-chip-preview" style="background-color: ${color}"></span>
+              <span>${name}</span>
+            `;
+            selectedColorsContainer.appendChild(colorChip);
+          }
+        });
+      }
+      
+      // Close edit modal (only when explicitly called)
+      function closeEditModal() {
+        console.log('Explicitly closing edit modal');
+        const modal = document.getElementById('editModal');
+        if (modal) {
+          modal.style.display = 'none';
+        }
+        currentEditProductId = null;
+        // Clear stored new image files
+        newImageFiles = [];
+      }
+      
+      // Remove existing image
+      async function removeExistingImage(imageId) {
+        if (!confirm('Are you sure you want to delete this image?')) {
+          return;
+        }
+        
+        try {
+          const response = await fetch(`/seller/products/${currentEditProductId}/delete-image`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ image_id: imageId })
+          });
+          
+          const result = await response.json();
+          if (result.error) {
+            throw new Error(result.error);
+          }
+          
+          // Reload the modal with updated data
+          await openEditModal(currentEditProductId);
+          
+        } catch (error) {
+          console.error('Error deleting image:', error);
+          alert('Error deleting image: ' + error.message);
+        }
+      }
+      
+      // Set primary image
+      async function setPrimaryImage(imageId) {
+        try {
+          const response = await fetch(`/seller/products/${currentEditProductId}/set-primary-image`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ image_id: imageId })
+          });
+          
+          const result = await response.json();
+          if (result.error) {
+            throw new Error(result.error);
+          }
+          
+          // Reload the modal with updated data
+          await openEditModal(currentEditProductId);
+          
+        } catch (error) {
+          console.error('Error setting primary image:', error);
+          alert('Error setting primary image: ' + error.message);
+        }
+      }
+      
+      // Add event listeners for modal functionality
+      document.addEventListener('DOMContentLoaded', function() {
+        // Size selection handling
+        const sizesContainer = document.getElementById('sizesContainer');
+        if (sizesContainer) {
+          sizesContainer.addEventListener('change', function(e) {
+            if (e.target.classList && e.target.classList.contains('size-checkbox')) {
+              if (e.target.dataset.locked === 'true') {
+                e.target.checked = true;
+                return;
+              }
+              updateVariantStockGrid();
+            }
+          });
+        }
+        
+        // Category change handling
+        const categorySelect = document.getElementById('edit_category');
+        if (categorySelect) {
+          categorySelect.addEventListener('change', function() {
+            setupSizesForCategory(this.value);
+          });
+        }
+        
+        // Add Color button
+        const addColorBtn = document.getElementById('addColor');
+        if (addColorBtn) {
+          addColorBtn.addEventListener('click', function() {
+            addColorField();
+          });
+        }
+        
+        // Save button
+        const saveEditBtn = document.getElementById('saveEditBtn');
+        if (saveEditBtn) {
+          saveEditBtn.addEventListener('click', saveProductChanges);
+        }
+        
+        // Image upload preview
+        const editImagesInput = document.getElementById('edit_images');
+        if (editImagesInput) {
+          editImagesInput.addEventListener('change', function(e) {
+            const files = Array.from(e.target.files);
+            const imagePreviews = document.getElementById('imagePreviews');
+            const addImageBtn = document.querySelector('.add-image-btn');
+            
+            // Check current image count (existing + new)
+            const existingImageCount = imagePreviews.querySelectorAll('.image-container:not([data-new-image])').length;
+            const newImageCount = newImageFiles.length;
+            const currentImageCount = existingImageCount + newImageCount;
+            const remainingSlots = 6 - currentImageCount;
+            
+            if (remainingSlots <= 0) {
+              alert('Maximum of 6 images allowed');
+              this.value = ''; // Clear the file input
+              return;
+            }
+            
+            // Only process up to remaining slots
+            const filesToProcess = files.slice(0, remainingSlots);
+            
+            if (files.length > remainingSlots) {
+              alert(`Only ${remainingSlots} more image(s) can be added. Maximum is 6 images.`);
+            }
+            
+            filesToProcess.forEach((file, index) => {
+              if (file.type.startsWith('image/')) {
+                // Store the file with a unique ID
+                const fileId = `new_image_${Date.now()}_${index}`;
+                newImageFiles.push({ file: file, id: fileId });
+                
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                  const imageContainer = document.createElement('div');
+                  imageContainer.className = 'image-container position-relative d-inline-block me-2 mb-2';
+                  imageContainer.setAttribute('data-new-image', fileId);
+                  imageContainer.innerHTML = `
+                    <img src="${e.target.result}" class="preview-image" style="width: 80px; height: 80px; object-fit: cover; border-radius: 8px;">
+                    <button type="button" class="btn btn-sm position-absolute top-0 end-0 delete-new-image" data-file-id="${fileId}" style="width: 28px; height: 28px; padding: 0; font-size: 18px; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: transparent; color: #ffffff; border: none;"><i class="bi bi-x-circle-fill"></i></button>
+                  `;
+                  imagePreviews.appendChild(imageContainer);
+                  
+                  // Check if we've reached the limit and hide add button
+                  checkImageLimit();
+                  
+                  // Add delete handler for new image
+                  const deleteBtn = imageContainer.querySelector('.delete-new-image');
+                  if (deleteBtn) {
+                    deleteBtn.addEventListener('click', function() {
+                      const fileIdToRemove = this.getAttribute('data-file-id');
+                      // Remove from stored files
+                      newImageFiles = newImageFiles.filter(item => item.id !== fileIdToRemove);
+                      // Remove from DOM
+                      imageContainer.remove();
+                      checkImageLimit();
+                    });
+                  }
+                };
+                reader.readAsDataURL(file);
+              }
+            });
+            
+            // Clear the file input
+            this.value = '';
+          });
+        }
+        
+        // Function to check image limit and show/hide add button
+        window.checkImageLimit = function() {
+          const imagePreviews = document.getElementById('imagePreviews');
+          const imageUploadContainer = document.querySelector('.image-upload-container');
+          let addImageBtn = document.querySelector('.add-image-btn');
+          
+          if (imagePreviews && imageUploadContainer) {
+            const imageCount = imagePreviews.querySelectorAll('.image-container').length;
+            
+            if (imageCount >= 6) {
+              // Remove button from DOM if it exists
+              if (addImageBtn) {
+                addImageBtn.remove();
+              }
+            } else {
+              // Add button back if it doesn't exist
+              if (!addImageBtn) {
+                const newBtn = document.createElement('label');
+                newBtn.className = 'add-image-btn';
+                newBtn.htmlFor = 'edit_images';
+                newBtn.title = 'Add more images';
+                newBtn.innerHTML = '<i class="bi bi-plus"></i>';
+                
+                // Insert button right after the last image (or at the beginning if no images)
+                const lastImage = imagePreviews.querySelector('.image-container:last-child');
+                if (lastImage) {
+                  lastImage.insertAdjacentElement('afterend', newBtn);
+                } else {
+                  imageUploadContainer.appendChild(newBtn);
+                }
+              }
+            }
+          }
+        };
+      });
+      
+      // Save product changes
+      async function saveProductChanges() {
+        if (!currentEditProductId) {
+          alert('No product selected for editing');
+          return;
+        }
+        
+        const saveBtn = document.getElementById('saveEditBtn');
+        if (!saveBtn) {
+          alert('Save button not found');
+          return;
+        }
+        
+        const originalText = saveBtn.textContent;
+        
+        try {
+          saveBtn.disabled = true;
+          saveBtn.textContent = 'Saving...';
+          
+          // Validate required fields
+          const productName = document.getElementById('edit_product_name').value.trim();
+          const price = document.getElementById('edit_price').value;
+          const category = document.getElementById('edit_category').value;
+          
+          if (!productName) {
+            alert('Product name is required');
+            return;
+          }
+          
+          if (!price || parseFloat(price) <= 0) {
+            alert('Valid price is required');
+            return;
+          }
+          
+          if (!category) {
+            alert('Category is required');
+            return;
+          }
+          
+          // Collect form data
+          const formData = new FormData();
+          formData.append('product_name', productName);
+          formData.append('price', price);
+          formData.append('category', category);
+          formData.append('description', document.getElementById('edit_description').value.trim());
+          
+          // Get selected sizes and colors (variants are now optional)
+          const selectedSizes = Array.from(document.querySelectorAll('.size-checkbox:checked'));
+          const colorNames = Array.from(document.querySelectorAll('input[name="color_names[]"]'));
+          const variantStocks = Array.from(document.querySelectorAll('.variant-stock-input'));
+          
+          // Add selected sizes
+          selectedSizes.forEach(checkbox => {
+            formData.append('sizes', checkbox.value);
+          });
+          
+          // Add colors
+          const colorCodes = document.querySelectorAll('input[name="color_codes[]"]');
+          colorNames.forEach((input, index) => {
+            const colorName = input.value.trim();
+            if (colorName && colorCodes[index]) {
+              formData.append('color_names[]', colorName);
+              formData.append('color_codes[]', colorCodes[index].value);
+            }
+          });
+          
+          // Add simple stock field (for products without variants)
+          const simpleStockInput = document.getElementById('edit_simple_stock');
+          if (simpleStockInput) {
+            const simpleStock = parseInt(simpleStockInput.value) || 0;
+            formData.append('simple_stock', simpleStock);
+            console.log(`Sending simple_stock: ${simpleStock}`);
+          }
+          
+          // Add variant stocks in the format backend expects: variant_stock_0_M
+          // where 0 is color index and M is size
+          console.log('=== SENDING VARIANT STOCKS ===');
+          console.log('Total variant inputs:', variantStocks.length);
+          variantStocks.forEach(input => {
+            const qty = parseInt(input.value) || 0;
+            const fieldName = input.name; // This is already in format: variant_stock_0_M
+            console.log(`Sending: ${fieldName} = ${qty}`);
+            formData.append(fieldName, qty);
+          });
+          
+          // Debug: Log all formData entries
+          console.log('=== FORM DATA BEING SENT ===');
+          for (let pair of formData.entries()) {
+            console.log(pair[0] + ': ' + pair[1]);
+          }
+          
+          // Add new images from stored files
+          console.log('Adding', newImageFiles.length, 'new image files');
+          newImageFiles.forEach((item, index) => {
+            formData.append('images', item.file);
+            console.log(`Added image ${index + 1}: ${item.file.name}`);
+          });
+          
+          console.log('Submitting form data for product ID:', currentEditProductId);
+          
+          // Submit the form
+          const response = await fetch(`/seller/products/${currentEditProductId}/update`, {
+            method: 'POST',
+            headers: {
+              'Accept': 'application/json',
+              'X-Requested-With': 'XMLHttpRequest'
+            },
+            body: formData
+          });
+          
+          console.log('Response status:', response.status);
+          
+          if (!response.ok) {
+            const errorText = await response.text();
+            console.error('Error response:', errorText);
+            throw new Error(`Server error: ${response.status} ${response.statusText}`);
+          }
+          
+          const result = await response.json();
+          console.log('Save result:', result);
+          
+          if (result.error) {
+            throw new Error(result.error);
+          }
+          
+          // Success - show success modal
+          closeEditModal();
+          showSuccessModal('Product Saved', 'Product updated successfully!');
+          setTimeout(() => {
+            window.location.reload();
+          }, 2000);
+          
+        } catch (error) {
+          console.error('Error saving product:', error);
+          alert('Error saving product: ' + error.message);
+        } finally {
+          saveBtn.disabled = false;
+          saveBtn.textContent = originalText;
+        }
+      }
+      
+      // Success modal function - uses the separate notification JS file
+      // Just call: showSuccessModal('Product Saved', 'Product updated successfully!')
+      // Or: showSellerProductNotification('Product saved successfully!')
+      
+      // Test function to verify edit functionality
+      function testEditModal() {
+        console.log('Testing edit modal...');
+        const modal = document.getElementById('editModal');
+        if (modal) {
+          console.log('Modal found, showing...');
+          modal.style.display = 'flex';
+          setTimeout(() => {
+            modal.style.display = 'none';
+            console.log('Modal test completed');
+          }, 2000);
+        } else {
+          console.error('Modal not found');
+        }
+      }
+      
+      // Ensure functions are available globally
+      window.editProduct = editProduct;
+      window.deleteProduct = deleteProduct;
+      window.closeEditModal = closeEditModal;
+      window.removeExistingImage = removeExistingImage;
+      window.setPrimaryImage = setPrimaryImage;
+      window.addSizeField = addSizeField;
+      window.addColorField = addColorField;
+      window.testEditModal = testEditModal;
+      window.showSuccessModal = showSuccessModal;
+      window.closeSuccessModal = closeSuccessModal;
+      
+      // Add click-outside-to-close for edit modal
+      const editModal = document.getElementById('editModal');
+      if (editModal) {
+        editModal.addEventListener('click', (e) => {
+          // Close if clicking directly on the modal container (not on the modal content)
+          if (e.target === editModal) {
+            closeEditModal();
+          }
+        });
+      }
+      
+      // Log that functions are loaded
+      console.log('Edit product functions loaded successfully');
+      
+      // Test if everything is working
+      console.log('Available functions:', {
+        editProduct: typeof window.editProduct,
+        deleteProduct: typeof window.deleteProduct,
+        closeEditModal: typeof window.closeEditModal,
+        testEditModal: typeof window.testEditModal
+      });
+    </script>
+  </body>
+</html>

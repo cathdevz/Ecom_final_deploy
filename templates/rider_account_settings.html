@@ -1,0 +1,670 @@
+{% extends "rider_base.html" %}
+
+{% block title %}Rider Account Settings{% endblock %}
+
+{% block header_title %}Account Settings{% endblock %}
+
+{% block header_search %}
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='account_settings_dark.css') }}" />
+<style>
+  /* Custom Alert Modal - White and Black Theme */
+  .custom-alert-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 10000;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .custom-alert-overlay.show {
+    display: flex;
+  }
+
+  .custom-alert-dialog {
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 0;
+    min-width: 320px;
+    max-width: 400px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+    overflow: hidden;
+    animation: slideIn 0.3s ease-out;
+  }
+
+  @keyframes slideIn {
+    from {
+      opacity: 0;
+      transform: translateY(-20px) scale(0.95);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+  }
+
+  .custom-alert-body {
+    padding: 20px;
+    color: #000000;
+    font-size: 14px;
+    line-height: 1.5;
+    text-align: center;
+  }
+
+  .custom-alert-footer {
+    padding: 12px 20px;
+    border-top: 1px solid #e0e0e0;
+    display: flex;
+    justify-content: flex-end;
+    background: #f5f5f5;
+  }
+
+  .custom-alert-btn {
+    background: #000000;
+    color: #ffffff;
+    border: none;
+    padding: 8px 24px;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .custom-alert-btn:hover {
+    background: #333333;
+  }
+
+  .custom-alert-btn:active {
+    background: #000000;
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+        <div class="settings-container">
+          {% with messages = get_flashed_messages() %}
+            {% if messages %}
+              {% for m in messages %}
+                <div class="flash">{{ m }}</div>
+              {% endfor %}
+            {% endif %}
+          {% endwith %}
+          <div class="settings-grid">
+            <div class="card">
+              <h3>Manage Your Account</h3>
+              <div class="actions" style="justify-content:flex-start; gap:10px; margin-bottom: 20px;">
+                <button class="btn" id="toggleProfileForm" type="button" style="cursor: pointer; pointer-events: auto; z-index: 10; position: relative;">Edit / Update Profile</button>
+                <button class="btn" id="togglePasswordForm" type="button" style="cursor: pointer; pointer-events: auto; z-index: 10; position: relative;">Change Password</button>
+              </div>
+              
+              <!-- Profile Form -->
+              <div id="profileForm" class="form-container">
+                <h3>Edit / Update Profile</h3>
+                <form method="post" enctype="multipart/form-data">
+                  <input type="hidden" name="form_type" value="profile" />
+                  <div class="avatar-container">
+                    <img src="{{ avatar_url or rider_avatar_url or url_for('static', filename='images/logo.png') }}" alt="Avatar" class="avatar-img" />
+                    <label class="avatar-camera-btn" for="avatarInput">
+                      <i class="bi bi-camera-fill"></i>
+                    </label>
+                    <input type="file" id="avatarInput" name="avatar" accept="image/*" style="display: none;" />
+                  </div>
+                  <div class="grid-2">
+                    <div class="field"><label>Full Name</label><input type="text" name="full_name" value="{{ full_name }}" /></div>
+                    <div class="field"><label>License Number</label><input type="text" name="license_number" value="{{ license_number }}" /></div>
+                  </div>
+                  <div class="grid-2">
+                    <div class="field"><label>Phone</label><input type="tel" name="phone" value="{{ phone }}" /></div>
+                    <div class="field"><label>Email</label><input type="email" name="email" value="{{ email }}" /></div>
+                  </div>
+                  <div class="grid-2">
+                    <div class="field"><label>Plate Number</label><input type="text" name="plate_number" value="{{ plate_number }}" /></div>
+                    <div class="field"><label>Vehicle Type</label>
+                      <select name="vehicle_type">
+                        <option value="Motorcycle" {% if vehicle_type == 'Motorcycle' %}selected{% endif %}>Motorcycle</option>
+                        <option value="Bicycle" {% if vehicle_type == 'Bicycle' %}selected{% endif %}>Bicycle</option>
+                        <option value="Car" {% if vehicle_type == 'Car' %}selected{% endif %}>Car</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div class="fieldset">
+                    <div class="fieldset-title">Address</div>
+                    <div class="field grid-span-2">
+                      <label>Address <span class="required">*</span></label>
+                      <button type="button" id="addressSelector" class="address-selector-btn">
+                        <span id="selectedAddress">Select Region, Province, City, Barangay</span>
+                        <i class="chevron-icon">▼</i>
+                      </button>
+                      <input type="hidden" id="address_full" name="address" value="{{ address }}" />
+                    </div>
+                    <div class="grid-2">
+                      <div class="field"><label>Street</label><input type="text" id="street" name="street" value="{{ street }}" /></div>
+                      <div class="field"><label>Postal Code</label><input type="text" id="postal_code" name="postal_code" value="{{ postal_code }}" maxlength="4" /></div>
+                    </div>
+                  </div>
+                  <div class="actions">
+                    <button class="btn btn-primary" type="submit">Save Changes</button>
+                    <button type="button" class="btn" id="cancelProfileForm" style="margin-left: 10px;">Cancel</button>
+                  </div>
+                </form>
+              </div>
+              
+              <!-- Password Form -->
+              <div id="passwordForm" class="form-container">
+                <h3>Change Password</h3>
+                <!-- Step 1: Enter New Password -->
+                <form method="post" id="passwordStep1">
+                  <input type="hidden" name="form_type" value="password_step1" />
+                  <div class="field" style="position: relative;">
+                    <label>New Password</label>
+                    <div style="position: relative;">
+                      <input type="password" name="new_password" id="rider-new-password" required style="padding-right: 45px;" />
+                      <button type="button" class="toggle-password" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); height: 32px; width: 32px; border: 0; background: none; color: #000000; cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; transition: color 0.2s; box-shadow: none; outline: none;"><i class="bi bi-eye"></i></button>
+                    </div>
+                    <small class="password-requirements" style="display: block; margin-top: 4px; font-size: 11px; color: rgba(255, 255, 255, 0.6);">
+                      Must be at least 8 characters with letters and numbers
+                    </small>
+                  </div>
+                  <div class="field" style="position: relative;">
+                    <label>Confirm New Password</label>
+                    <div style="position: relative;">
+                      <input type="password" name="confirm_password" required style="padding-right: 45px;" />
+                      <button type="button" class="toggle-password" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); height: 32px; width: 32px; border: 0; background: none; color: #000000; cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; transition: color 0.2s; box-shadow: none; outline: none;"><i class="bi bi-eye"></i></button>
+                    </div>
+                  </div>
+                  <div class="actions">
+                    <button class="btn btn-primary" type="submit">Continue</button>
+                    <button type="button" class="btn" id="cancelPasswordForm" style="margin-left: 10px;">Cancel</button>
+                  </div>
+                </form>
+                <!-- Step 2: Verification Code (hidden initially) -->
+                <div id="passwordStep2" style="display: none;">
+                  <div style="margin-bottom: 15px; padding: 12px; background: rgba(255, 255, 255, 0.05); border-radius: 8px; font-size: 14px; color: #fff9f9;">
+                    A verification code has been sent to your email. Please enter it below to confirm the password change.
+                  </div>
+                  <form method="post" id="passwordStep2Form">
+                    <input type="hidden" name="form_type" value="password_step2" />
+                    <div class="field"><label>Verification Code</label><input type="text" name="code" placeholder="Enter 6-digit code" required maxlength="6" /></div>
+                    <div class="actions">
+                      <button class="btn btn-primary" type="submit">Confirm Password Change</button>
+                      <button type="button" class="btn" id="cancelPasswordStep2" style="margin-left: 10px;">Cancel</button>
+                    </div>
+                  </form>
+                </div>
+              </div>
+              </div>
+            </div>
+          </div>
+        </div>
+    </div>
+{% endblock %}
+
+{% block extra_html %}
+    <!-- Address Selection Modal -->
+    <div id="addressModal" class="modal-overlay" style="display: none;">
+      <div class="modal-container">
+        <div class="modal-header">
+          <button class="back-btn" id="modalBack">←</button>
+          <h3 id="modalTitle">Select Address</h3>
+          <button class="close-btn" id="modalClose">×</button>
+        </div>
+        
+        <div class="search-container">
+          <input type="text" id="locationSearch" class="search-input" placeholder="Search City, District, Barangay">
+        </div>
+        
+        <div class="modal-content">
+          <!-- Selected Items Display -->
+          <div class="selected-section" id="selectedSection" style="display: none;">
+            <div class="section-title">Selected</div>
+            <div class="selected-items" id="selectedItems"></div>
+            <button class="reset-btn" id="resetSelection">Reset</button>
+          </div>
+          
+          <!-- Breadcrumb -->
+          <div class="breadcrumb" id="breadcrumb">
+            <span class="breadcrumb-item active" data-level="region">Region</span>
+          </div>
+          
+          <!-- Location List -->
+          <div class="location-list" id="locationList">
+            <!-- Items will be populated here -->
+          </div>
+          
+          <!-- Confirm Button -->
+          <div class="modal-footer" id="modalFooter" style="display: none;">
+            <button class="confirm-btn" id="confirmSelection">Confirm Selection</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('js_file', filename='address_logic.js') }}"></script>
+<script src="{{ url_for('js_file', filename='form_toggle.js') }}"></script>
+{% set flash_messages = get_flashed_messages() %}
+{% set has_verification_code = false %}
+{% if flash_messages %}
+  {% for m in flash_messages %}
+    {% if 'Verification code sent' in m %}
+      {% set has_verification_code = true %}
+    {% endif %}
+  {% endfor %}
+{% endif %}
+<div id="flash-messages-data" data-messages="{{ flash_messages|tojson|safe }}" data-show-step2="{{ 'true' if has_verification_code else 'false' }}" style="display: none;"></div>
+<script>
+  // Password validation function
+      function validatePassword(password) {
+        // At least 8 characters
+        if (password.length < 8) {
+          return { valid: false, message: "Password must be at least 8 characters long." };
+        }
+        
+        // Check if contains at least one letter
+        const hasLetter = /[a-zA-Z]/.test(password);
+        if (!hasLetter) {
+          return { valid: false, message: "Password must contain at least one letter." };
+        }
+        
+        // Check if contains at least one number
+        const hasNumber = /[0-9]/.test(password);
+        if (!hasNumber) {
+          return { valid: false, message: "Password must contain at least one number." };
+        }
+        
+        return { valid: true, message: "" };
+      }
+
+      // Custom Alert Function - White and Black Theme
+      function showCustomAlert(message) {
+        const existing = document.querySelector('.custom-alert-overlay');
+        if (existing) {
+          existing.remove();
+        }
+
+        const overlay = document.createElement('div');
+        overlay.className = 'custom-alert-overlay';
+        
+        const dialog = document.createElement('div');
+        dialog.className = 'custom-alert-dialog';
+        
+        const body = document.createElement('div');
+        body.className = 'custom-alert-body';
+        body.textContent = message;
+        body.style.paddingTop = '24px';
+        
+        const footer = document.createElement('div');
+        footer.className = 'custom-alert-footer';
+        
+        const okBtn = document.createElement('button');
+        okBtn.className = 'custom-alert-btn';
+        okBtn.textContent = 'OK';
+        okBtn.addEventListener('click', () => {
+          overlay.classList.remove('show');
+          setTimeout(() => overlay.remove(), 300);
+        });
+        
+        footer.appendChild(okBtn);
+        dialog.appendChild(body);
+        dialog.appendChild(footer);
+        overlay.appendChild(dialog);
+        
+        document.body.appendChild(overlay);
+        setTimeout(() => overlay.classList.add('show'), 10);
+        
+        overlay.addEventListener('click', (e) => {
+          if (e.target === overlay) {
+            overlay.classList.remove('show');
+            setTimeout(() => overlay.remove(), 300);
+          }
+        });
+        
+        const handleEscape = (e) => {
+          if (e.key === 'Escape') {
+            overlay.classList.remove('show');
+            setTimeout(() => overlay.remove(), 300);
+            document.removeEventListener('keydown', handleEscape);
+          }
+        };
+        document.addEventListener('keydown', handleEscape);
+      }
+
+      // Eye toggle for password fields in account settings
+      document.addEventListener('DOMContentLoaded', function() {
+        document.querySelectorAll('.toggle-password').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const container = btn.parentElement;
+            if (!container) return;
+            const input = container.querySelector('input[type="password"], input[type="text"]');
+            if (!input) return;
+            const icon = btn.querySelector('i');
+            if (!icon) return;
+            
+            const showing = input.type === 'text';
+            input.type = showing ? 'password' : 'text';
+            btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+            btn.setAttribute('aria-pressed', (!showing).toString());
+            
+            // Toggle between bi-eye and bi-eye-slash icons
+            if (showing) {
+              icon.classList.remove('bi-eye-slash');
+              icon.classList.add('bi-eye');
+              btn.style.color = '#000000';
+            } else {
+              icon.classList.remove('bi-eye');
+              icon.classList.add('bi-eye-slash');
+              btn.style.color = '#000000';
+            }
+          });
+        });
+
+        // Password validation with real-time feedback for password change form
+        const passwordStep1 = document.getElementById('passwordStep1');
+        if (passwordStep1) {
+          const passwordInput = passwordStep1.querySelector('input[name="new_password"]');
+          const confirmInput = passwordStep1.querySelector('input[name="confirm_password"]');
+          const requirements = passwordStep1.querySelector('.password-requirements');
+          
+          // Real-time password validation
+          if (passwordInput && requirements) {
+            passwordInput.addEventListener('input', function() {
+              const validation = validatePassword(this.value);
+              if (this.value.length > 0) {
+                if (validation.valid) {
+                  requirements.style.color = 'rgba(76, 175, 80, 0.9)';
+                  requirements.textContent = '✓ Password meets requirements';
+                } else {
+                  requirements.style.color = 'rgba(244, 67, 54, 0.9)';
+                  requirements.textContent = validation.message;
+                }
+              } else {
+                requirements.style.color = 'rgba(255, 255, 255, 0.6)';
+                requirements.textContent = 'Must be at least 8 characters with letters and numbers';
+              }
+            });
+          }
+          
+          // Form submission validation
+          passwordStep1.addEventListener('submit', function(e) {
+            const password = passwordInput ? passwordInput.value : '';
+            const confirm = confirmInput ? confirmInput.value : '';
+            
+            // Validate password strength
+            const passwordValidation = validatePassword(password);
+            if (!passwordValidation.valid) {
+              e.preventDefault();
+              showCustomAlert(passwordValidation.message);
+              if (passwordInput) passwordInput.focus();
+              return false;
+            }
+            
+            // Validate password match
+            if (password !== confirm) {
+              e.preventDefault();
+              showCustomAlert("Passwords do not match!");
+              if (confirmInput) confirmInput.focus();
+              return false;
+            }
+          });
+        }
+      });
+    </script>
+<script>
+  // Notification System - Matches seller account settings style
+  function showNotification(message, type = 'success') {
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        const iconClass = type === 'success' ? 'check-circle-fill' : 'exclamation-circle-fill';
+        notification.innerHTML = `
+          <div class="notification-content">
+            <i class="bi bi-${iconClass}"></i>
+            <span>${message}</span>
+          </div>
+        `;
+        
+        const bgColor = type === 'error' ? 'rgba(220, 53, 69, 0.95)' : 'rgba(40, 40, 40, 0.95)';
+        const borderColor = type === 'error' ? 'rgba(220, 53, 69, 0.5)' : 'rgba(255, 255, 255, 0.3)';
+        
+        notification.style.cssText = `
+          position: fixed;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          background: ${bgColor};
+          backdrop-filter: blur(12px);
+          -webkit-backdrop-filter: blur(12px);
+          border: 1px solid ${borderColor};
+          color: #ffffff;
+          padding: 20px 32px;
+          border-radius: 12px;
+          box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.15);
+          z-index: 10000;
+          animation: slideInCenter 0.3s ease-out, slideOutCenter 0.3s ease-out 3.7s forwards;
+          display: flex;
+          align-items: center;
+          gap: 12px;
+          max-width: 400px;
+          font-size: 14px;
+          font-weight: 500;
+        `;
+        
+        const icon = notification.querySelector('i');
+        if (icon) {
+          icon.style.cssText = 'font-size: 20px; flex-shrink: 0;';
+        }
+        
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+          notification.remove();
+        }, 4000);
+      }
+
+      // Password form step management
+      document.addEventListener('DOMContentLoaded', function() {
+        const passwordStep1 = document.getElementById('passwordStep1');
+        const passwordStep2 = document.getElementById('passwordStep2');
+        const cancelPasswordStep2 = document.getElementById('cancelPasswordStep2');
+        
+        // Get flash messages from data attribute
+        const flashDataEl = document.getElementById('flash-messages-data');
+        if (flashDataEl) {
+          const messagesJson = flashDataEl.getAttribute('data-messages');
+          const shouldShowStep2 = flashDataEl.getAttribute('data-show-step2') === 'true';
+          
+          if (messagesJson) {
+            try {
+              const messages = JSON.parse(messagesJson);
+              if (Array.isArray(messages)) {
+                messages.forEach(function(message) {
+                  showNotification(message, 'success');
+                });
+              }
+            } catch (e) {
+              console.error('Error parsing flash messages:', e);
+            }
+          }
+          
+          // Show step 2 if verification code was sent (from page reload)
+          if (shouldShowStep2 && passwordStep1 && passwordStep2) {
+            passwordStep1.style.display = 'none';
+            passwordStep2.style.display = 'block';
+          }
+        }
+        
+        // Handle Step 1 form submission via AJAX
+        if (passwordStep1) {
+          passwordStep1.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(passwordStep1);
+            const submitBtn = passwordStep1.querySelector('button[type="submit"]');
+            const originalText = submitBtn.textContent;
+            
+            // Disable button and show loading
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Sending...';
+            
+            fetch(window.location.href, {
+              method: 'POST',
+              body: formData,
+              headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+              }
+            })
+            .then(response => {
+              const contentType = response.headers.get('content-type');
+              if (contentType && contentType.includes('application/json')) {
+                return response.json();
+              } else {
+                return response.text().then(text => {
+                  try {
+                    return JSON.parse(text);
+                  } catch {
+                    return { success: false, message: 'Unexpected response format' };
+                  }
+                });
+              }
+            })
+            .then(data => {
+              if (data.success) {
+                // Show step 2 immediately
+                if (passwordStep1 && passwordStep2) {
+                  passwordStep1.style.display = 'none';
+                  passwordStep2.style.display = 'block';
+                  // Focus on verification code input
+                  const codeInput = passwordStep2.querySelector('input[name="code"]');
+                  if (codeInput) {
+                    setTimeout(() => codeInput.focus(), 100);
+                  }
+                }
+                showNotification(data.message || 'Verification code sent to your email. Please check your inbox.', 'success');
+              } else {
+                showNotification(data.message || 'An error occurred. Please try again.', 'error');
+              }
+            })
+            .catch(error => {
+              console.error('Error:', error);
+              showNotification('An error occurred. Please try again.', 'error');
+            })
+            .finally(() => {
+              // Re-enable button
+              submitBtn.disabled = false;
+              submitBtn.textContent = originalText;
+            });
+          });
+        }
+        
+        // Handle Step 2 form submission via AJAX
+        const passwordStep2Form = document.getElementById('passwordStep2Form');
+        if (passwordStep2Form) {
+          passwordStep2Form.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = new FormData(passwordStep2Form);
+            const submitBtn = passwordStep2Form.querySelector('button[type="submit"]');
+            const codeInput = passwordStep2Form.querySelector('input[name="code"]');
+            const originalText = submitBtn.textContent;
+            
+            // Disable button and show loading
+            submitBtn.disabled = true;
+            submitBtn.textContent = 'Verifying...';
+            
+            fetch(window.location.href, {
+              method: 'POST',
+              body: formData,
+              headers: {
+                'X-Requested-With': 'XMLHttpRequest'
+              }
+            })
+            .then(response => {
+              const contentType = response.headers.get('content-type');
+              if (contentType && contentType.includes('application/json')) {
+                return response.json();
+              } else {
+                return response.text().then(text => {
+                  try {
+                    return JSON.parse(text);
+                  } catch {
+                    return { success: false, message: 'Unexpected response format' };
+                  }
+                });
+              }
+            })
+            .then(data => {
+              if (data.success) {
+                showNotification(data.message || 'Password updated successfully!', 'success');
+                // Reset to step 1 after successful password update
+                setTimeout(() => {
+                  if (passwordStep1 && passwordStep2) {
+                    passwordStep2.style.display = 'none';
+                    passwordStep1.style.display = 'block';
+                    passwordStep1.reset();
+                    passwordStep2Form.reset();
+                  }
+                }, 1500);
+              } else {
+                // Show error notification but don't reset form
+                showNotification(data.message || 'Invalid verification code. Please try again.', 'error');
+                // Clear the code input so user can type again
+                if (codeInput) {
+                  codeInput.value = '';
+                  codeInput.focus();
+                }
+              }
+            })
+            .catch(error => {
+              console.error('Error:', error);
+              showNotification('An error occurred. Please try again.', 'error');
+              // Clear the code input so user can type again
+              if (codeInput) {
+                codeInput.value = '';
+                codeInput.focus();
+              }
+            })
+            .finally(() => {
+              // Re-enable button
+              submitBtn.disabled = false;
+              submitBtn.textContent = originalText;
+            });
+          });
+        }
+        
+        // Handle cancel on step 2 - reset to step 1
+        if (cancelPasswordStep2) {
+          cancelPasswordStep2.addEventListener('click', function(e) {
+            e.preventDefault();
+            if (passwordStep1 && passwordStep2) {
+              passwordStep2.style.display = 'none';
+              passwordStep1.style.display = 'block';
+              // Reset form
+              passwordStep1.reset();
+            }
+          });
+        }
+        
+        // Reset password form to step 1 when cancel button is clicked
+        const cancelPasswordBtn = document.getElementById('cancelPasswordForm');
+        if (cancelPasswordBtn) {
+          cancelPasswordBtn.addEventListener('click', function(e) {
+            // Reset to step 1 if step 2 is visible
+            if (passwordStep1 && passwordStep2 && passwordStep2.style.display !== 'none') {
+              passwordStep2.style.display = 'none';
+              passwordStep1.style.display = 'block';
+              passwordStep1.reset();
+            }
+          });
+        }
+      });
+    </script>
+{% endblock %}

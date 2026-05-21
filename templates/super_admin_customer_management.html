@@ -1,0 +1,135 @@
+{% extends "super_admin_base.html" %}
+
+{% block title %}Customer Management - Super Admin{% endblock %}
+
+{% set active_page = 'customers' %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='super_admin_customer_management.css') }}" />
+<style>
+/* Loading spinner styles */
+.loading-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Loading state for table */
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  color: #fff;
+  font-size: 16px;
+}
+
+.loading-state .loading-spinner {
+  margin-right: 10px;
+  width: 24px;
+  height: 24px;
+}
+</style>
+{% endblock %}
+
+{% block page_title %}Customer Management{% endblock %}
+
+{% block search_placeholder %}Search customers{% endblock %}
+
+{% block content %}
+<!-- Customer Management Section -->
+        <div class="seller-page-container">
+          <div class="seller-header-row">
+            <div class="seller-tabs">
+              <button class="tab is-active" data-status="all">All Customers</button>
+              <button class="tab" data-status="active">Active</button>
+              <button class="tab" data-status="banned">Banned</button>
+            </div>
+          </div>
+          <div class="seller-table-container">
+            <div class="seller-table-header">
+              <div>Customer Name</div>
+              <div>Email</div>
+              <div>Phone</div>
+              <div>Registration Date</div>
+              <div>Total Orders</div>
+              <div>Status</div>
+              <div>Action</div>
+            </div>
+            <div class="seller-table-body" id="customer-table-body">
+              <!-- Customer data will be populated by JavaScript -->
+            </div>
+            <div class="seller-table-empty" id="emptyState">
+              <span>No customers found.</span>
+            </div>
+          </div>
+        </div>
+
+<!-- Modal for detailed customer view -->
+<div class="modal" id="detailModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Customer Information</h2>
+      <span class="close">&times;</span>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <!-- Customer details will be populated by JavaScript -->
+    </div>
+  </div>
+</div>
+
+<!-- Modal for report form -->
+<div class="modal" id="reportModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Report Customer Violation</h2>
+      <span class="close" onclick="closeReportModal()">&times;</span>
+    </div>
+    <div class="modal-body">
+      <form id="reportForm">
+        <div class="form-group">
+          <label for="violationType">Violation Type:</label>
+          <select id="violationType" required>
+            <option value="">Select violation type</option>
+            <option value="Inappropriate Behavior">Inappropriate Behavior</option>
+            <option value="Fraudulent Activity">Fraudulent Activity</option>
+            <option value="Policy Violation">Policy Violation</option>
+            <option value="Spam/Abuse">Spam/Abuse</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="severity">Severity:</label>
+          <select id="severity" required>
+            <option value="">Select severity</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="description">Description:</label>
+          <textarea id="description" placeholder="Please provide detailed description of the violation..." required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-cancel" onclick="closeReportModal()">Cancel</button>
+          <button type="submit" class="btn btn-submit">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('js_file', filename='super_admin_customer_management.js') }}"></script>
+{% endblock %}

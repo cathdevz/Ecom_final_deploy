@@ -1,0 +1,266 @@
+
+============================================================
+[APP STARTUP] Flask app loaded at 2026-04-08 11:15:40.481215
+============================================================
+
+
+============================================================
+[APP STARTUP] Flask app loaded at 2026-04-08 11:19:44.769790
+============================================================
+
+
+============================================================
+[APP STARTUP] Flask app loaded at 2026-04-08 11:20:51.098369
+============================================================
+
+
+============================================================
+[APP STARTUP] Flask app loaded at 2026-04-08 11:23:52.312133
+============================================================
+
+
+============================================================
+[APP STARTUP] Flask app loaded at 2026-04-08 11:25:52.974866
+============================================================
+
+
+============================================================
+[APP STARTUP] Flask app loaded at 2026-04-08 11:30:12.489957
+============================================================
+
+
+============================================================
+[APP STARTUP] Flask app loaded at 2026-04-08 11:36:51.375620
+============================================================
+
+
+============================================================
+[APP STARTUP] Flask app loaded at 2026-04-08 11:42:20.502877
+============================================================
+
+
+============================================================
+[APP STARTUP] Flask app loaded at 2026-04-08 11:53:08.120755
+============================================================
+
+
+========== [_get_or_create] START buyer_id=48, seller_id=54 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=54
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=25
+
+========== [_get_or_create] START buyer_id=48, seller_id=54 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+========== [chat_send] START ==========
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=54
+[chat_send] user_id=48, role=buyer
+[chat_send] seller_id=54, text_len=1
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=25
+[chat_send] Calling _get_or_create_conversation_id(48, 54)
+
+========== [_get_or_create] START buyer_id=48, seller_id=54 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=54
+
+========== [_get_or_create] START buyer_id=48, seller_id=54 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=54
+[_get_or_create] FOUND conversation_id=25
+[chat_send] _get_or_create_conversation_id returned cid=25
+[_get_or_create] Step 3: Query returned 1 rows
+[chat_send] Inserting message for conversation_id=25
+[_get_or_create] FOUND conversation_id=25
+[chat_send] Message inserted successfully
+[chat_send] Marking unread seller messages as read
+[chat_send] Error marking messages as read (non-critical): {'code': 'PGRST100', 'details': 'unexpected "n" expecting isVal: (null, not_null, true, false, unknown)', 'hint': None, 'message': '"failed to parse filter (is.None)" (line 1, column 6)'}
+========== [chat_send] START ==========
+[chat_send] user_id=48, role=buyer
+
+========== [_get_or_create] START buyer_id=48, seller_id=54 ==========
+[chat_send] seller_id=54, text_len=1
+[_get_or_create] Step 1: Get Supabase client
+[chat_send] Calling _get_or_create_conversation_id(48, 54)
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=54
+
+========== [_get_or_create] START buyer_id=48, seller_id=54 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] Step 1: client=Client
+[_get_or_create] FOUND conversation_id=25
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=54
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=25
+[chat_send] _get_or_create_conversation_id returned cid=25
+[chat_send] Inserting message for conversation_id=25
+[chat_send] Message inserted successfully
+[chat_send] Marking unread seller messages as read
+[chat_send] Error marking messages as read (non-critical): {'code': 'PGRST100', 'details': 'unexpected "n" expecting isVal: (null, not_null, true, false, unknown)', 'hint': None, 'message': '"failed to parse filter (is.None)" (line 1, column 6)'}
+[chat_send] SUCCESS: Message sent!
+========== [chat_send] END ==========
+
+
+========== [_get_or_create] START buyer_id=48, seller_id=54 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=54
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=25
+[chat_send] SUCCESS: Message sent!
+========== [chat_send] END ==========
+
+
+============================================================
+[APP STARTUP] Flask app loaded at 2026-04-08 11:58:07.231427
+============================================================
+
+
+============================================================
+[APP STARTUP] Flask app loaded at 2026-04-24 13:04:06.741088
+============================================================
+
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 3: Query returned 1 rows
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] FOUND conversation_id=22
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] Step 1: Get Supabase client
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] FOUND conversation_id=22
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] FOUND conversation_id=22
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+[_get_or_create] FOUND conversation_id=22
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+
+========== [_get_or_create] START buyer_id=48, seller_id=52 ==========
+[_get_or_create] Step 1: Get Supabase client
+[_get_or_create] Step 1: client=Client
+[_get_or_create] Step 2: Query for existing conversation buyer_id=48, seller_id=52
+[_get_or_create] Step 3: Query returned 1 rows
+[_get_or_create] FOUND conversation_id=22
+
+============================================================
+[APP STARTUP] Flask app loaded at 2026-05-02 02:53:18.393496
+============================================================
+

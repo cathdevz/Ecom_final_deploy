@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+  <head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>{% block title %}Super Admin{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sauce+One:wght@400&display=swap" rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='super_admin_dashboard.css') }}" />
+
+    {% block extra_css %}{% endblock %}
+
+  </head>
+
+  <body>
+
+    <div class="admin-app">
+
+      <aside class="sidebar">
+
+        <div class="sidebar-header">
+
+          <div class="me">
+
+            <div class="avatar">
+
+              <img src="{{ url_for('static', filename='images/logo.png') }}" alt="Admin" style="width: 100%; height: 100%; object-fit: contain; padding: 4px;">
+
+            </div>
+
+            <div class="id">
+
+              <div class="name" id="admin-name">Super Admin</div>
+
+            </div>
+
+          </div>
+
+          <div class="section-title">Admin Menu</div>
+
+          <div class="separator"></div>
+
+        </div>
+
+        <div class="sidebar-content">
+
+          <nav class="menu">
+
+            <a class="menu-item {% if active_page == 'dashboard' %}is-active{% endif %}" href="{{ url_for('super_admin.dashboard') }}"><i class="bi bi-grid-1x2"></i> Dashboard</a>
+
+            <a class="menu-item {% if active_page == 'sellers' %}is-active{% endif %}" href="{{ url_for('super_admin.seller_approvals') }}"><i class="bi bi-person-check"></i> Sellers</a>
+
+            <a class="menu-item {% if active_page == 'products' %}is-active{% endif %}" href="{{ url_for('super_admin.product_approvals') }}"><i class="bi bi-clipboard2-check"></i> Products</a>
+
+            <a class="menu-item {% if active_page == 'riders' %}is-active{% endif %}" href="{{ url_for('super_admin.rider_approvals') }}"><i class="bi bi-bicycle"></i> Riders</a>
+
+            <a class="menu-item {% if active_page == 'customers' %}is-active{% endif %}" href="{{ url_for('super_admin.customer_management') }}"><i class="bi bi-person-lines-fill"></i> Customers</a>
+
+            <a class="menu-item {% if active_page == 'withdrawals' %}is-active{% endif %}" href="{{ url_for('super_admin.withdrawal_approvals') }}"><i class="bi bi-cash-coin"></i> Withdrawal Approvals</a>
+
+            <div class="menu-group has-submenu">
+
+              <a href="{{ url_for('super_admin.reported_accounts') }}" class="menu-item submenu-toggle {% if active_page == 'reported' %}is-active{% endif %}" id="reportedMenuToggle">
+
+                <i class="bi bi-flag"></i> Reported Accounts <i class="bi bi-chevron-down" style="margin-left:auto"></i>
+
+              </a>
+
+              <div class="submenu" id="reportedSubmenu" style="display:none;">
+
+                <a class="submenu-item" data-type="buyer" href="{{ url_for('super_admin.reported_accounts') }}?type=buyer"><i class="bi bi-person"></i> Buyer</a>
+
+                <a class="submenu-item" data-type="seller" href="{{ url_for('super_admin.reported_accounts') }}?type=seller"><i class="bi bi-shop"></i> Seller</a>
+
+                <a class="submenu-item" data-type="rider" href="{{ url_for('super_admin.reported_accounts') }}?type=rider"><i class="bi bi-bicycle"></i> Rider</a>
+
+              </div>
+
+            </div>
+
+            <a class="menu-item {% if active_page == 'commission' %}is-active{% endif %}" href="{{ url_for('super_admin.commission') }}"><i class="bi bi-graph-up-arrow"></i> Commission</a>
+
+            <a class="menu-item {% if active_page == 'banner' %}is-active{% endif %}" href="{{ url_for('super_admin.upload_banner') }}"><i class="bi bi-image"></i> Upload Banner</a>
+
+          </nav>
+
+        </div>
+
+        <div class="sidebar-footer">
+
+          <div class="separator separator-start"></div>
+
+          <div class="separator separator-bottom"></div>
+
+          <div class="bottom">
+
+            <a href="{{ url_for('super_admin.logout') }}" class="menu-item" data-logout="true"><i class="bi bi-box-arrow-right"></i> Log Out</a>
+
+          </div>
+
+        </div>
+
+      </aside>
+
+      <main class="content">
+
+        <header class="toolbar">
+
+          <h1>{% block page_title %}Super Admin{% endblock %}</h1>
+
+          {% if active_page not in ['banner', 'commission', 'dashboard'] %}
+
+          <div class="search">
+
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor"/><line x1="16.5" y1="16.5" x2="22" y2="22" stroke="currentColor"/></svg>
+
+            <input aria-label="Search" placeholder="{% block search_placeholder %}Search{% endblock %}" />
+
+          </div>
+
+          {% endif %}
+
+          <div class="brand"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Stravo" /></div>
+
+        </header>
+
+        
+
+        {% block content %}{% endblock %}
+
+      </main>
+
+    </div>
+
+
+
+    <script src="{{ url_for('js_file', filename='super_admin_shared.js') }}"></script>
+
+    <script src="{{ url_for('js_file', filename='logout_modal.js') }}"></script>
+
+    <script>
+
+      // Sidebar submenu toggle for Reported Accounts
+
+      (function() {
+
+        const toggle = document.getElementById('reportedMenuToggle');
+
+        const submenu = document.getElementById('reportedSubmenu');
+
+        const wrapper = toggle ? toggle.closest('.has-submenu') : null;
+
+        
+
+        if (toggle && submenu && wrapper) {
+
+          // Close submenu by default
+
+          submenu.style.display = 'none';
+
+          
+
+          // Toggle on click
+
+          toggle.addEventListener('click', function(e) {
+
+            e.preventDefault();
+
+            const isOpen = submenu.style.display === 'block';
+
+            submenu.style.display = isOpen ? 'none' : 'block';
+
+            wrapper.classList.toggle('is-open', !isOpen);
+
+          });
+
+          
+
+          // Optional: Open on hover
+
+          wrapper.addEventListener('mouseenter', function() {
+
+            submenu.style.display = 'block';
+
+            wrapper.classList.add('is-open');
+
+          });
+
+          
+
+          wrapper.addEventListener('mouseleave', function() {
+
+            // Only close if not on reported accounts page
+
+            const isReportedPage = '{{ active_page }}' === 'reported';
+
+            if (!isReportedPage) {
+
+              submenu.style.display = 'none';
+
+              wrapper.classList.remove('is-open');
+
+            }
+
+          });
+
+          
+
+          // Keep open if on reported accounts page
+
+          const isReportedPage = '{{ active_page }}' === 'reported';
+
+          if (isReportedPage) {
+
+            submenu.style.display = 'block';
+
+            wrapper.classList.add('is-open');
+
+          }
+
+        }
+
+      })();
+
+    </script>
+
+    {% block extra_js %}{% endblock %}
+
+  </body>
+
+</html>
+

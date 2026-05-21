@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Seller Login Test</title>
+    <style>
+        body { font-family: Arial, sans-serif; margin: 20px; }
+        .form-group { margin: 10px 0; }
+        label { display: block; margin-bottom: 5px; }
+        input { width: 300px; padding: 8px; }
+        button { padding: 10px 20px; background: #007bff; color: white; border: none; cursor: pointer; }
+        .result { margin-top: 20px; padding: 10px; background: #f8f9fa; border-radius: 5px; }
+    </style>
+</head>
+<body>
+    <h2>Seller Login Test</h2>
+    <form id="loginForm">
+        <div class="form-group">
+            <label>Email:</label>
+            <input type="email" id="email" value="mazeljoya.24@gmail.com" required>
+        </div>
+        <div class="form-group">
+            <label>Password:</label>
+            <input type="password" id="password" value="MazeYellow60" required>
+        </div>
+        <div class="form-group">
+            <label>Role:</label>
+            <select id="role">
+                <option value="seller">Seller</option>
+                <option value="buyer">Buyer</option>
+            </select>
+        </div>
+        <button type="submit">Login</button>
+    </form>
+    
+    <div id="result" class="result" style="display: none;"></div>
+    
+    <div id="testSection" style="display: none;">
+        <h3>Test Seller Reviews API</h3>
+        <button id="testApi">Test Products API</button>
+        <div id="apiResult"></div>
+    </div>
+
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const formData = new FormData();
+            formData.append('email', document.getElementById('email').value);
+            formData.append('password', document.getElementById('password').value);
+            formData.append('role', document.getElementById('role').value);
+            
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    body: formData,
+                    redirect: 'manual'
+                });
+                
+                const resultDiv = document.getElementById('result');
+                
+                if (response.status === 302 || response.redirected) {
+                    resultDiv.innerHTML = '<div style="color: green;">✅ Login successful! Testing API...</div>';
+                    document.getElementById('testSection').style.display = 'block';
+                    
+                    // Test the API
+                    await testAPI();
+                } else {
+                    resultDiv.innerHTML = '<div style="color: red;">❌ Login failed: ' + await response.text() + '</div>';
+                }
+            } catch (error) {
+                document.getElementById('result').innerHTML = '<div style="color: red;">❌ Error: ' + error.message + '</div>';
+            }
+        });
+        
+        async function testAPI() {
+            try {
+                const response = await fetch('/api/seller/reviews/products', {
+                    credentials: 'same-origin'
+                });
+                
+                const data = await response.json();
+                const apiResult = document.getElementById('apiResult');
+                
+                if (response.ok && data.ok) {
+                    apiResult.innerHTML = '<div style="color: green;">✅ API Success! Found ' + data.items.length + ' products</div>';
+                    apiResult.innerHTML += '<pre>' + JSON.stringify(data.items.slice(0, 2), null, 2) + '</pre>';
+                } else {
+                    apiResult.innerHTML = '<div style="color: red;">❌ API Error: ' + (data.error || 'Unknown error') + '</div>';
+                }
+            } catch (error) {
+                document.getElementById('apiResult').innerHTML = '<div style="color: red;">❌ API Test Error: ' + error.message + '</div>';
+            }
+        }
+        
+        document.getElementById('testApi').addEventListener('click', testAPI);
+    </script>
+</body>
+</html>

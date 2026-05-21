@@ -1,0 +1,757 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+  <title>STRAVO • New Arrivals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <!-- Inter + Orbitron for techno/pixel vibe -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}?v=2" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='message_buyer.css') }}?v=1" />
+  <style>
+    .filters-container {
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .filter-select {
+      padding: 10px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: #ffffff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      appearance: none;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+      background-repeat: no-repeat;
+      background-position: right 8px center;
+      background-size: 20px;
+      padding-right: 36px;
+    }
+    .filter-select:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      background-color: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+    .filter-select:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+    }
+    .filter-select option {
+      background: #1a1a1a;
+      color: #ffffff;
+    }
+    .price-filter {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .price-input {
+      width: 90px;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: center;
+      color: #ffffff;
+      transition: all 0.2s ease;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+      -webkit-appearance: none;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+    .price-input::-webkit-outer-spin-button,
+    .price-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    .price-input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+    .price-input:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+    }
+    .price-separator {
+      color: rgba(255, 255, 255, 0.5);
+    }
+    .apply-price-btn {
+      padding: 10px 20px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      font-family: 'Orbitron', system-ui, sans-serif;
+    }
+    .apply-price-btn:hover {
+      background: rgba(255, 255, 255, 0.25);
+      border-color: rgba(255, 255, 255, 0.5);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 16px rgba(0,0,0,0.4);
+    }
+    .apply-price-btn:active {
+      transform: translateY(0);
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+    }
+    .chip { 
+      display: inline-flex; 
+      align-items: center; 
+      gap: 8px; 
+      padding: 8px 14px; 
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 20px; 
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      transition: all 0.2s ease;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .chip:hover { 
+      border-color: rgba(255, 255, 255, 0.4);
+      background: rgba(255, 255, 255, 0.1);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      transform: translateY(-1px);
+    }
+    .chip a { 
+      text-decoration: none; 
+      color: #ffffff; 
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .sidebar { 
+      padding: 20px; 
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px; 
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      overflow-y: auto;
+      position: sticky;
+      top: 20px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .sidebar h3 {
+      font-size: 14px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #ffffff;
+      font-family: 'Orbitron', system-ui, sans-serif;
+    }
+    .subtitle { 
+      color: rgba(255, 255, 255, 0.6); 
+      font-size: 12px; 
+      margin: 8px 0 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .results-head { 
+      display: flex; 
+      justify-content: space-between; 
+      align-items: center; 
+      margin: 0 0 24px 0;
+      padding-bottom: 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+    .recent-searches-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .no-searches {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 13px;
+      padding: 12px 0;
+    }
+
+    /* Increase figure size for search results */
+    .figure {
+      height: 220px;
+      width: 160px;
+
+    }
+
+    /* Variant Modal - Dark Theme (from seller_shop.css) */
+    #variantModal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+    }
+
+    #variantModal[hidden] {
+      display: none;
+    }
+
+    .variant-dialog {
+      background: rgba(40, 40, 40, 0.4);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.7), inset 0 1px 1px rgba(255,255,255,0.1);
+      animation: modalSlideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      border: 1px solid rgba(255,255,255,0.15);
+      overflow: hidden;
+      color: #ffffff;
+    }
+
+    @keyframes modalSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-30px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .variant-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .variant-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #ffffff;
+      margin: 0;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    .variant-close {
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.6);
+      border-radius: 8px;
+      font-size: 24px;
+      line-height: 1;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .variant-close:hover {
+      background: rgba(255,255,255,0.15);
+      color: #ffffff;
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .variant-product-info {
+      padding: 14px 20px;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .variant-product-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #ffffff;
+      margin: 0 0 6px 0;
+      line-height: 1.3;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .variant-product-price {
+      font-size: 16px;
+      font-weight: 700;
+      color: #ffffff;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      letter-spacing: 0.3px;
+    }
+
+    .variant-content {
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 16px;
+      padding: 16px 20px;
+      align-items: start;
+    }
+
+    .variant-product-preview {
+      width: 130px;
+      height: 160px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      align-self: center;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .variant-product-image {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .variant-details {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .variant-section {
+      margin-bottom: 0;
+    }
+
+    .variant-label {
+      font-size: 11px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: rgba(255, 255, 255, 0.6);
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      font-family: 'Orbitron', system-ui, sans-serif;
+    }
+
+    .variant-selected-color {
+      color: #ffffff;
+      font-weight: 700;
+      text-transform: capitalize;
+    }
+
+    .variant-color-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .variant-size-options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .hp-variant-color {
+      width: 28px;
+      height: 28px;
+      border: 2px solid rgba(255,255,255,0.2);
+      border-radius: 50%;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      position: relative;
+      overflow: visible;
+      font-size: 0;
+      text-indent: -9999px;
+    }
+
+    .hp-variant-color:hover {
+      transform: scale(1.1);
+      border-color: rgba(255,255,255,0.4);
+    }
+
+    .hp-variant-color.active {
+      border-color: rgba(255,255,255,0.8);
+      box-shadow: 0 0 0 3px rgba(255,255,255,0.2), 0 4px 12px rgba(0,0,0,0.3);
+    }
+
+    .hp-variant-size {
+      padding: 6px 12px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.8);
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 12px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+    }
+
+    .hp-variant-size:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .hp-variant-size.active {
+      background: rgba(255,255,255,0.2);
+      border-color: rgba(255,255,255,0.6);
+      color: #ffffff;
+    }
+
+    .variant-qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .variant-qty-btn {
+      width: 32px;
+      height: 32px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.8);
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s ease;
+    }
+
+    .variant-qty-btn:hover:not(:disabled) {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .variant-qty-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .variant-qty-input {
+      width: 50px;
+      height: 32px;
+      border: 1px solid rgba(255,255,255,0.2);
+      background: rgba(255,255,255,0.05);
+      color: #ffffff;
+      border-radius: 6px;
+      text-align: center;
+      font-weight: 600;
+      font-size: 14px;
+      -webkit-appearance: none;
+      -moz-appearance: textfield;
+      appearance: textfield;
+    }
+
+    .variant-qty-input::-webkit-outer-spin-button,
+    .variant-qty-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .variant-qty-input:focus {
+      outline: none;
+      border-color: rgba(255,255,255,0.4);
+      background: rgba(255,255,255,0.08);
+    }
+
+    .variant-qty-hint {
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      margin-top: 4px;
+      display: block;
+    }
+
+    .variant-actions {
+      display: flex;
+      gap: 10px;
+      padding: 16px 20px;
+      border-top: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .variant-cancel,
+    .variant-confirm {
+      flex: 1;
+      padding: 10px 16px;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .variant-cancel {
+      background: rgba(255,255,255,0.05);
+      color: rgba(255,255,255,0.7);
+    }
+
+    .variant-cancel:hover {
+      background: rgba(255,255,255,0.1);
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .variant-confirm {
+      background: rgba(255,255,255,0.15);
+      color: #ffffff;
+      border-color: rgba(255,255,255,0.3);
+    }
+
+    .variant-confirm:hover:not(:disabled) {
+      background: rgba(255,255,255,0.25);
+      border-color: rgba(255,255,255,0.5);
+    }
+
+    .variant-confirm:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  </style>
+
+  </head>
+<body>
+  <div class="page-shell">
+    <header class="site-header">
+      <div class="header-inner">
+        <nav class="primary-nav">
+          <a href="{{ url_for('home_page') }}" class="nav-logo" aria-label="STRAVO">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="STRAVO logo" />
+          </a>
+          <a href="{{ url_for('home_temp') }}" class="nav-link underline">ABOUT</a>
+          <a href="{{ url_for('search_page') }}" class="nav-link underline">PRODUCTS</a>
+          <a href="{{ url_for('new_arrivals_page') }}" class="nav-link underline">NEW ARRIVALS</a>
+          <a href="{{ url_for('best_seller_page') }}" class="nav-link underline">BEST SELLER</a>
+          
+        </nav>
+        <div class="header-actions">
+          <div class="search">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" style="cursor: pointer;">
+              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <line x1="16.5" y1="16.5" x2="22" y2="22" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <input id="homeSearchInput" type="text" placeholder="Search" aria-label="Search" />
+          </div>
+          <script>
+            document.addEventListener('DOMContentLoaded', function() {
+              const searchIcon = document.querySelector('.search .search-icon');
+              const searchInput = document.getElementById('homeSearchInput');
+              
+              function goToSearch() {
+                const query = searchInput ? searchInput.value.trim() : '';
+                window.location.href = "{{ url_for('search_page') }}?q=" + encodeURIComponent(query);
+              }
+              
+              if (searchIcon) {
+                searchIcon.addEventListener('click', goToSearch);
+              }
+              
+              if (searchInput) {
+                searchInput.addEventListener('click', goToSearch);
+                searchInput.addEventListener('focus', goToSearch);
+                searchInput.addEventListener('keypress', function(e) {
+                  if (e.key === 'Enter') {
+                    goToSearch();
+                  }
+                });
+              }
+            });
+          </script>
+          <button class="icon-badge chat-trigger" aria-label="Chat Support" title="Chat with us">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+            </svg>
+          </button>
+          <a href="{{ url_for('cart_view') }}" class="icon-badge" aria-label="Cart">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="8" cy="21" r="1"></circle>
+              <circle cx="19" cy="21" r="1"></circle>
+              <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+            </svg>
+            <span id="cart-count" class="badge">{{ cart_count or 0 }}</span>
+          </a>
+          <a href="{{ url_for('wishlist') }}" class="icon-badge" aria-label="Wishlist">
+            <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px;">
+              <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </a>
+          <a href="{{ url_for('ongoing_orders') }}" class="icon-badge" aria-label="Account">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm8 8a8 8 0 0 0-16 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="content" style="padding: 16px;">
+      <section>
+        <div class="results-head">
+          <h2 class="fx-title" style="margin:0;">NEW ARRIVALS</h2>
+          <div class="subtitle">Products posted within the last 5 days • {{ products|length if products else 0 }} items</div>
+        </div>
+
+        {% if products and products|length > 0 %}
+        <section class="grid">
+          {% for p in products %}
+            <article class="card" data-cat="{{ p.category if p.category is defined else '' }}">
+              <a class="figure" href="{{ url_for('product_detail', product_id=p.product_id) }}" aria-label="View {{ p.product_name }} details">
+                <img class="product-img" src="{{ p.image_url or url_for('static', filename='images/MAN.jpg') }}" alt="{{ p.product_name }}" loading="lazy" />
+              </a>
+              <div class="card-meta">
+                <div class="card-text">
+                  <h3 class="fx-title">
+                    <a href="{{ url_for('product_detail', product_id=p.product_id) }}">{{ p.product_name }}</a>
+                  </h3>
+                  <p class="fx-price">₱{{ '%.2f'|format(p.price|float) }}</p>
+                </div>
+                <div class="btn-row">
+                  <button class="btn-wish" title="Add to wishlist" data-product-id="{{ p.product_id }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="{% if p.product_id in wishlist_product_ids %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <form method="post" action="{{ url_for('cart_add') }}" class="add-form" data-pid="{{ p.product_id }}">
+                    <input type="hidden" name="product_id" value="{{ p.product_id }}" />
+                    <button type="submit" class="add-btn rect" title="Add to cart">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="8" cy="21" r="1"></circle>
+                        <circle cx="19" cy="21" r="1"></circle>
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+                      </svg>
+                      ADD TO CART
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </article>
+          {% endfor %}
+        </section>
+        {% else %}
+          <div style="color:#888; padding: 12px 0;">No products found.</div>
+        {% endif %}
+      </section>
+    </main>
+  </div>
+
+  {% include '_message_buyer.html' %}
+
+  <script src="{{ url_for('js_file', filename='message_buyer.js') }}"></script>
+  <script src="{{ url_for('js_file', filename='home.js') }}"></script>
+  <script id="wishlist-data" type="application/json">{{ wishlist_product_ids | tojson | safe if wishlist_product_ids else '[]' }}</script>
+  <script>
+    // Pass wishlist data to JavaScript
+    var wishlistDataEl = document.getElementById('wishlist-data');
+    var wishlistIds = wishlistDataEl ? JSON.parse(wishlistDataEl.textContent) : [];
+    window.wishlistProductIds = new Set(wishlistIds);
+  </script>
+  <script>
+  </script>
+  <script>
+    // Sync cart count across all pages using localStorage
+    (function() {
+      function updateCartCount() {
+        const data = localStorage.getItem('cart_count_updated');
+        if (data) {
+          try {
+            const parsed = JSON.parse(data);
+            const cartBadge = document.getElementById('cart-count');
+            if (cartBadge) {
+              cartBadge.textContent = parsed.count || 0;
+            }
+          } catch (e) {
+            console.error('Error parsing cart count from localStorage:', e);
+          }
+        }
+      }
+
+      // Listen for storage changes from other tabs/windows
+      window.addEventListener('storage', function(e) {
+        if (e.key === 'cart_count_updated') {
+          updateCartCount();
+        }
+      });
+
+      // Check on page load and also fetch fresh count from server
+      document.addEventListener('DOMContentLoaded', function() {
+        updateCartCount();
+        
+        // Also fetch the latest cart count from server to ensure accuracy
+        fetch('{{ url_for("cart_count_api") }}', {
+          method: 'GET',
+          credentials: 'same-origin',
+          headers: {
+            'Accept': 'application/json'
+          }
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (data.cart_count !== undefined) {
+            const cartBadge = document.getElementById('cart-count');
+            if (cartBadge) {
+              cartBadge.textContent = data.cart_count;
+            }
+          }
+        })
+        .catch(error => console.error('Error fetching cart count:', error));
+      });
+    })();
+  </script>
+
+  <!-- Variant Modal (matching seller_shop.html design) -->
+  <div id="variantModal" hidden>
+    <div class="variant-dialog" data-pid="">
+      <div class="variant-header">
+        <h3 class="variant-title">Select Options</h3>
+        <button type="button" class="variant-close" onclick="document.getElementById('variantModal').setAttribute('hidden', '')">×</button>
+      </div>
+      <div class="variant-product-info">
+        <h4 class="variant-product-name"></h4>
+        <div class="variant-product-price"></div>
+      </div>
+      <div class="variant-content">
+        <div class="variant-product-preview">
+          <img class="variant-product-image" src="" alt="Product">
+        </div>
+        <div class="variant-details">
+          <div class="variant-section">
+            <div class="variant-label">Color: <span class="variant-selected-color">Select</span></div>
+            <div class="variant-color-options"></div>
+          </div>
+          <div class="variant-section">
+            <div class="variant-label">Size</div>
+            <div class="variant-size-options"></div>
+          </div>
+          <div class="variant-section">
+            <div class="variant-label">Quantity</div>
+            <div class="variant-qty-controls">
+              <button type="button" class="variant-qty-btn variant-qty-dec">-</button>
+              <input type="number" class="variant-qty-input" min="1" value="1">
+              <button type="button" class="variant-qty-btn variant-qty-inc">+</button>
+            </div>
+            <small class="variant-qty-hint"></small>
+          </div>
+        </div>
+      </div>
+      <div class="variant-actions">
+        <button type="button" class="variant-cancel">Cancel</button>
+        <button type="button" class="variant-confirm">Add to Cart</button>
+      </div>
+    </div>
+  </div>
+</body>
+</html>

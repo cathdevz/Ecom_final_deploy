@@ -1,0 +1,878 @@
+{% extends "super_admin_base.html" %}
+
+{% block title %}Upload Banner - Super Admin{% endblock %}
+
+{% set active_page = 'banner' %}
+
+{% block extra_css %}
+<style>
+  /* Hide scrollbar but keep scrolling functionality */
+  .banner-container::-webkit-scrollbar {
+    display: none;
+  }
+  .banner-container {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;      /* Firefox */
+    padding: 12px;
+    overflow-y: auto;
+    max-height: 100vh;
+  }
+  .upload-section {
+    background: linear-gradient(180deg, rgba(6,8,10,0.86), rgba(8,10,12,0.75)) !important;
+    backdrop-filter: blur(20px) saturate(140%) !important;
+    border: 1px solid rgba(255,255,255,0.04) !important;
+    border-radius: 12px !important;
+    padding: 16px;
+    margin-bottom: 16px;
+    box-shadow: 0 20px 60px rgba(2,6,23,0.75), inset 0 1px 0 rgba(255,255,255,0.01) !important;
+  }
+  .upload-section h2 {
+    margin: 0 0 12px 0;
+    font-size: 15px;
+    font-weight: 600;
+    color: #e6eef8 !important;
+  }
+  .upload-form {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .form-group label {
+    font-weight: 500;
+    color: #e6eef8 !important;
+    font-size: 14px;
+  }
+  .file-input-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 10px;
+    padding: 10px;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    border-radius: 8px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)) !important;
+  }
+  .file-input-item input[type="file"] {
+    flex: 1;
+    padding: 8px;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    border-radius: 6px;
+    background: transparent !important;
+    color: #e6eef8 !important;
+    font-size: 14px;
+  }
+  .file-input-item input[type="file"]::file-selector-button {
+    padding: 6px 12px;
+    border: 1px solid rgba(255,255,255,0.2) !important;
+    border-radius: 6px;
+    background: transparent !important;
+    color: #e6eef8 !important;
+    font-size: 14px;
+    cursor: pointer;
+    margin-right: 12px;
+    transition: all 0.2s ease;
+  }
+  .file-input-item input[type="file"]::file-selector-button:hover {
+    background: rgba(255,255,255,0.1) !important;
+    border-color: rgba(255,255,255,0.3) !important;
+  }
+  .file-input-item .remove-input-btn {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(220,38,38,0.3) !important;
+    background: linear-gradient(135deg, rgba(220,38,38,0.15), rgba(185,28,28,0.1)) !important;
+    color: #ff6b6b !important;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s ease;
+  }
+  .file-input-item .remove-input-btn:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+    color: #fff !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220,38,38,0.3);
+  }
+  .add-file-btn {
+    padding: 10px 20px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)) !important;
+    color: #e6eef8 !important;
+    cursor: pointer;
+    font-weight: 600;
+    font-size: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+  }
+  .add-file-btn:hover {
+    background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05)) !important;
+    border-color: rgba(255,255,255,0.2) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+  }
+  .add-file-btn:disabled {
+    background: rgba(255,255,255,0.02) !important;
+    border-color: rgba(255,255,255,0.05) !important;
+    color: rgba(230,238,248,0.4) !important;
+    cursor: not-allowed;
+  }
+  .file-preview-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)) !important;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    border-radius: 8px;
+    font-size: 13px;
+    color: #e6eef8 !important;
+  }
+  .file-preview-item .remove-file {
+    cursor: pointer;
+    color: #ff6b6b !important;
+    font-weight: bold;
+    padding: 0 4px;
+    transition: color 0.2s ease;
+  }
+  .file-preview-item .remove-file:hover {
+    color: #ff5252 !important;
+  }
+  .upload-button {
+    padding: 12px 24px;
+    border-radius: 12px;
+    border: 1.5px solid rgba(5,150,105,0.12) !important;
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #fff !important;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    width: fit-content;
+    transition: transform .18s cubic-bezier(.18,.9,.2,1), box-shadow .18s ease !important;
+  }
+  .upload-button:hover {
+    transform: translateY(-8px) !important;
+    box-shadow: 0 28px 84px rgba(5,150,105,0.18) !important;
+  }
+  .upload-button:disabled {
+    background: rgba(255,255,255,0.05) !important;
+    border-color: rgba(255,255,255,0.1) !important;
+    color: rgba(230,238,248,0.4) !important;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+  .banners-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .banner-card {
+    background: linear-gradient(180deg, rgba(6,8,10,0.86), rgba(8,10,12,0.75)) !important;
+    backdrop-filter: blur(20px) saturate(140%) !important;
+    border: 1px solid rgba(255,255,255,0.04) !important;
+    border-radius: 12px !important;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    box-shadow: 0 20px 60px rgba(2,6,23,0.75), inset 0 1px 0 rgba(255,255,255,0.01) !important;
+    transition: transform 220ms cubic-bezier(.2,.9,.2,1), box-shadow 220ms ease !important;
+  }
+  .banner-card:hover {
+    transform: translateY(-4px) !important;
+    box-shadow: 0 24px 60px rgba(2,6,23,0.85) !important;
+  }
+  .banner-image {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    background: #f5f5f5;
+    display: block;
+  }
+  .banner-info {
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: #e6eef8 !important;
+  }
+  .banner-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .banner-action-btn {
+    flex: 1;
+    padding: 6px 8px;
+    border-radius: 6px;
+    border: 1px solid rgba(255,255,255,0.1) !important;
+    background: linear-gradient(180deg, rgba(255,255,255,0.05), rgba(255,255,255,0.02)) !important;
+    color: #e6eef8 !important;
+    cursor: pointer;
+    font-size: 10px;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+    transition: all 0.2s ease;
+  }
+  .banner-action-btn:hover {
+    background: linear-gradient(180deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05)) !important;
+    border-color: rgba(255,255,255,0.2) !important;
+    transform: translateY(-2px);
+  }
+  .banner-action-btn.delete {
+    border-color: rgba(220,38,38,0.3) !important;
+    background: linear-gradient(135deg, rgba(220,38,38,0.15), rgba(185,28,28,0.1)) !important;
+    color: #ff6b6b !important;
+  }
+  .banner-action-btn.delete:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
+    color: #fff !important;
+    box-shadow: 0 4px 12px rgba(220,38,38,0.3);
+  }
+  .banner-action-btn.active {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%) !important;
+    color: #fff !important;
+    border-color: rgba(5,150,105,0.12) !important;
+  }
+  .banner-action-btn.inactive {
+    background: linear-gradient(180deg, rgba(108,117,125,0.3), rgba(108,117,125,0.2)) !important;
+    color: rgba(230,238,248,0.7) !important;
+    border-color: rgba(108,117,125,0.2) !important;
+  }
+  .error-message {
+    color: #ff6b6b !important;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .success-message {
+    color: #10b981 !important;
+    font-size: 14px;
+    margin-top: 8px;
+  }
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: rgba(230,238,248,0.6) !important;
+  }
+  .empty-state i {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+  }
+</style>
+{% endblock %}
+
+{% block page_title %}Upload Banner{% endblock %}
+
+{% block content %}
+<div class="banner-container">
+  <!-- Upload Section -->
+  <div class="upload-section">
+    <h2>Upload Banner Images (Minimum 3, Maximum 6 images)</h2>
+    <form class="upload-form" id="uploadForm" enctype="multipart/form-data">
+      <div class="form-group">
+        <label>Select Banner Images</label>
+        <div id="fileInputsContainer">
+          <!-- File inputs will be added here dynamically -->
+        </div>
+        <div style="margin-top: 12px;">
+          <button type="button" class="add-file-btn" id="addMoreBtn" onclick="addFileInput()">
+            <i class="bi bi-plus-circle"></i> Add Image
+          </button>
+        </div>
+        <small style="color: rgba(230,238,248,0.6) !important; font-size: 12px; display: block; margin-top: 8px;">Minimum 3 images required, maximum 6 images. Allowed formats: PNG, JPG, JPEG, GIF, WEBP</small>
+        <div id="fileCount" style="margin-top: 8px; font-size: 12px; color: #e6eef8 !important; font-weight: 500;"></div>
+        <div id="selectedFilesPreview" style="margin-top: 12px; display: none;">
+          <div style="font-weight: 500; margin-bottom: 8px; color: #e6eef8 !important;">Selected Files:</div>
+          <div id="filesList" style="display: flex; flex-wrap: wrap; gap: 8px;"></div>
+        </div>
+      </div>
+      <div id="uploadMessage"></div>
+      <button type="submit" class="upload-button" id="uploadButton" style="display: none;">
+        <i class="bi bi-upload"></i> Upload Banners
+      </button>
+    </form>
+  </div>
+
+  <!-- Banners List -->
+  <div class="upload-section">
+    <h2>Banner Images (<span id="bannerCount">0</span>/6)</h2>
+    <div class="banners-grid" id="bannersGrid">
+      <div class="empty-state">
+        <i class="bi bi-image"></i>
+        <p>No banners uploaded yet. Upload your first banner above.</p>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  function showCustomAlert(message, type = 'info') {
+    // Create modal overlay
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:10001;display:flex;align-items:center;justify-content:center;';
+    
+    // Determine colors based on type
+    let iconColor = '#3b82f6';
+    let iconClass = 'bi-info-circle';
+    
+    if (type === 'error') {
+        iconColor = '#ef4444';
+        iconClass = 'bi-exclamation-circle';
+    } else if (type === 'success') {
+        iconColor = '#22c55e';
+        iconClass = 'bi-check-circle';
+    }
+    
+    // Create modal content
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        background: rgba(40, 40, 40, 0.95);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 2px solid rgba(255,255,255,0.2);
+        border-radius: 12px;
+        padding: 24px;
+        max-width: 400px;
+        width: 90%;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        animation: slideIn 0.3s ease-out;
+    `;
+    
+    modal.innerHTML = `
+        <style>
+            @keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        </style>
+        <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <div style="flex-shrink: 0;">
+                <i class="bi ${iconClass}" style="font-size: 24px; color: ${iconColor};"></i>
+            </div>
+            <div style="flex: 1;">
+                <p style="margin: 0; color: #fff; font-size: 14px; line-height: 1.5; word-wrap: break-word;">${message}</p>
+            </div>
+        </div>
+        <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
+            <button id="alertOkBtn" type="button" style="
+                padding: 8px 16px;
+                border-radius: 6px;
+                border: 1px solid rgba(255,255,255,0.3);
+                background: ${type === 'error' ? 'rgba(239, 68, 68, 0.2)' : type === 'success' ? 'rgba(34, 197, 94, 0.2)' : 'rgba(59, 130, 246, 0.2)'};
+                color: #fff;
+                cursor: pointer;
+                font-weight: 500;
+                font-size: 12px;
+                transition: all 0.2s ease;
+            ">OK</button>
+        </div>
+    `;
+    
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    
+    // Handle button click
+    const okBtn = modal.querySelector('#alertOkBtn');
+    okBtn.addEventListener('click', () => {
+        overlay.remove();
+    });
+    
+    // Close on overlay click
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+            overlay.remove();
+        }
+    });
+    
+    // Focus button
+    okBtn.focus();
+  }
+
+  function showCustomConfirm(message, onConfirm, onCancel) {
+    // Create modal overlay
+    const overlay = document.createElement('div');
+    overlay.style.cssText = 'position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.5);z-index:10001;display:flex;align-items:center;justify-content:center;';
+    
+    // Create modal content
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        background: rgba(40, 40, 40, 0.95);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border: 2px solid rgba(255,255,255,0.2);
+        border-radius: 12px;
+        padding: 24px;
+        max-width: 400px;
+        width: 90%;
+        box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+        animation: slideIn 0.3s ease-out;
+    `;
+    
+    modal.innerHTML = `
+        <style>
+            @keyframes slideIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(-20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+        </style>
+        <div style="display: flex; align-items: flex-start; gap: 12px;">
+            <div style="flex-shrink: 0;">
+                <i class="bi bi-question-circle" style="font-size: 24px; color: #f59e0b;"></i>
+            </div>
+            <div style="flex: 1;">
+                <p style="margin: 0; color: #fff; font-size: 14px; line-height: 1.5; word-wrap: break-word;">${message}</p>
+            </div>
+        </div>
+        <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px;">
+            <button id="confirmCancelBtn" type="button" style="
+                padding: 8px 16px;
+                border-radius: 6px;
+                border: 1px solid rgba(255,255,255,0.3);
+                background: rgba(255,255,255,0.08);
+                color: #fff;
+                cursor: pointer;
+                font-weight: 500;
+                font-size: 12px;
+                transition: all 0.2s ease;
+            ">Cancel</button>
+            <button id="confirmOkBtn" type="button" style="
+                padding: 8px 16px;
+                border-radius: 6px;
+                border: 1px solid rgba(255,255,255,0.3);
+                background: rgba(239, 68, 68, 0.2);
+                color: #fff;
+                cursor: pointer;
+                font-weight: 500;
+                font-size: 12px;
+                transition: all 0.2s ease;
+            ">Confirm</button>
+        </div>
+    `;
+    
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+    
+    // Handle button clicks
+    const okBtn = modal.querySelector('#confirmOkBtn');
+    const cancelBtn = modal.querySelector('#confirmCancelBtn');
+    
+    okBtn.addEventListener('click', () => {
+        overlay.remove();
+        if (onConfirm) onConfirm();
+    });
+    
+    cancelBtn.addEventListener('click', () => {
+        overlay.remove();
+        if (onCancel) onCancel();
+    });
+    
+    // Close on overlay click
+    overlay.addEventListener('click', (e) => {
+        if (e.target === overlay) {
+            overlay.remove();
+            if (onCancel) onCancel();
+        }
+    });
+    
+    // Focus confirm button
+    okBtn.focus();
+  }
+
+  // Load banners on page load
+  function loadBanners() {
+    fetch('/api/banners/list', {
+      credentials: 'include'
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          const banners = data.banners || [];
+          document.getElementById('bannerCount').textContent = banners.length;
+          renderBanners(banners);
+        } else {
+          document.getElementById('bannerCount').textContent = '0';
+          document.getElementById('bannersGrid').innerHTML = `
+            <div class="empty-state">
+              <i class="bi bi-image"></i>
+              <p>No banners uploaded yet. Upload your first banner above.</p>
+            </div>
+          `;
+        }
+      })
+      .catch(err => {
+        console.error('Error loading banners:', err);
+      });
+  }
+
+  function renderBanners(banners) {
+    const grid = document.getElementById('bannersGrid');
+    if (banners.length === 0) {
+      grid.innerHTML = `
+        <div class="empty-state">
+          <i class="bi bi-image"></i>
+          <p>No banners uploaded yet. Upload your first banner above.</p>
+        </div>
+      `;
+      return;
+    }
+    
+    grid.innerHTML = banners.map(banner => `
+      <div class="banner-card">
+        <img src="${banner.banner_url}" alt="Banner ${banner.banner_id}" class="banner-image" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'300\\' height=\\'200\\'%3E%3Crect fill=\\'%23f5f5f5\\' width=\\'300\\' height=\\'200\\'/%3E%3Ctext x=\\'50%25\\' y=\\'50%25\\' text-anchor=\\'middle\\' dy=\\'.3em\\' fill=\\'%23999\\'%3EImage not found%3C/text%3E%3C/svg%3E'">
+        <div class="banner-info">
+          <div class="banner-actions">
+            <button class="banner-action-btn ${banner.is_active ? 'active' : 'inactive'}" 
+                    onclick="toggleBanner(${banner.banner_id}, ${banner.is_active})">
+              <i class="bi bi-${banner.is_active ? 'check-circle' : 'circle'}"></i>
+              ${banner.is_active ? 'Active' : 'Inactive'}
+            </button>
+            <button class="banner-action-btn delete" onclick="deleteBanner(${banner.banner_id})">
+              <i class="bi bi-trash"></i> Delete
+            </button>
+          </div>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function toggleBanner(bannerId, currentStatus) {
+    fetch(`/api/banners/${bannerId}/toggle`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      credentials: 'include'
+    })
+      .then(res => res.json())
+      .then(data => {
+        if (data.success) {
+          loadBanners();
+        } else {
+          showCustomAlert('Error: ' + (data.error || 'Failed to toggle banner'), 'error');
+        }
+      })
+      .catch(err => {
+        console.error('Error toggling banner:', err);
+        showCustomAlert('Error toggling banner', 'error');
+      });
+  }
+
+  function deleteBanner(bannerId) {
+    showCustomConfirm('Are you sure you want to delete this banner?', () => {
+      fetch(`/api/banners/${bannerId}/delete`, {
+        method: 'DELETE',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        credentials: 'include'
+      })
+        .then(res => res.json())
+        .then(data => {
+          if (data.success) {
+            showCustomAlert('Banner deleted successfully!', 'success');
+            loadBanners();
+          } else {
+            showCustomAlert('Error: ' + (data.error || 'Failed to delete banner'), 'error');
+          }
+        })
+        .catch(err => {
+          console.error('Error deleting banner:', err);
+          showCustomAlert('Error deleting banner', 'error');
+        });
+    });
+  }
+
+  let selectedFiles = [];
+  let fileInputCounter = 0;
+
+  // Initialize with first file input
+  function initFileInputs() {
+    addFileInput();
+    addFileInput();
+    addFileInput(); // Start with 3 inputs for minimum requirement
+  }
+
+  // Add a new file input field
+  function addFileInput() {
+    if (selectedFiles.length >= 6) {
+      showMessage('Maximum 6 images allowed. Cannot add more.', 'error');
+      return;
+    }
+
+    const container = document.getElementById('fileInputsContainer');
+    const inputId = `fileInput_${fileInputCounter++}`;
+    
+    const fileInputItem = document.createElement('div');
+    fileInputItem.className = 'file-input-item';
+    fileInputItem.id = `item_${inputId}`;
+    
+    fileInputItem.innerHTML = `
+      <input type="file" id="${inputId}" accept="image/*" onchange="handleFileSelect(this)">
+      <button type="button" class="remove-input-btn" onclick="removeFileInput('${inputId}')">
+        <i class="bi bi-x-circle"></i> Remove
+      </button>
+    `;
+    
+    container.appendChild(fileInputItem);
+    updateAddButtonState();
+  }
+
+  // Remove a file input field
+  function removeFileInput(inputId) {
+    const item = document.getElementById(`item_${inputId}`);
+    const input = document.getElementById(inputId);
+    
+    // Remove file from selectedFiles if it was selected
+    if (input.files && input.files.length > 0) {
+      const fileToRemove = input.files[0];
+      selectedFiles = selectedFiles.filter(f => 
+        !(f.name === fileToRemove.name && f.size === fileToRemove.size && f.lastModified === fileToRemove.lastModified)
+      );
+    }
+    
+    item.remove();
+    updateFilePreview();
+    updateAddButtonState();
+  }
+
+  // Handle file selection from any input
+  function handleFileSelect(input) {
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+      
+      // Check if file already exists
+      const exists = selectedFiles.some(f => 
+        f.name === file.name && f.size === file.size && f.lastModified === file.lastModified
+      );
+      
+      if (exists) {
+        showMessage('This file is already selected.', 'error');
+        input.value = '';
+        return;
+      }
+      
+      // Add to selected files
+      selectedFiles.push(file);
+      
+      // Limit to 6 files
+      if (selectedFiles.length > 6) {
+        selectedFiles = selectedFiles.slice(0, 6);
+        showMessage('Maximum 6 files allowed. This file was not added.', 'error');
+        input.value = '';
+      }
+      
+      updateFilePreview();
+      updateAddButtonState();
+    }
+  }
+
+  function updateAddButtonState() {
+    const addBtn = document.getElementById('addMoreBtn');
+    if (selectedFiles.length >= 6) {
+      addBtn.disabled = true;
+    } else {
+      addBtn.disabled = false;
+    }
+  }
+
+  function updateFilePreview() {
+    const countDiv = document.getElementById('fileCount');
+    const previewDiv = document.getElementById('selectedFilesPreview');
+    const filesListDiv = document.getElementById('filesList');
+    const uploadButton = document.getElementById('uploadButton');
+    
+    if (selectedFiles.length > 0) {
+      const fileCount = selectedFiles.length;
+      const isValid = fileCount >= 3 && fileCount <= 6;
+      
+      if (fileCount < 3) {
+        countDiv.textContent = `${fileCount} file(s) selected (Minimum 3 required, Maximum 6)`;
+        countDiv.style.color = '#dc3545';
+      } else if (fileCount > 6) {
+        countDiv.textContent = `${fileCount} file(s) selected (Maximum 6 allowed)`;
+        countDiv.style.color = '#dc3545';
+      } else {
+        countDiv.textContent = `${fileCount} file(s) selected (${fileCount >= 3 ? 'Ready to upload' : 'Minimum 3 required'})`;
+        countDiv.style.color = '#28a745';
+      }
+      
+      // Show preview
+      previewDiv.style.display = 'block';
+      filesListDiv.innerHTML = selectedFiles.map((file, index) => `
+        <div class="file-preview-item">
+          <i class="bi bi-image"></i>
+          <span>${file.name}</span>
+          <span class="remove-file" onclick="removeFileFromPreview(${index})" title="Remove">×</span>
+        </div>
+      `).join('');
+      
+      // Show upload button only if valid (3-6 files)
+      if (isValid) {
+        uploadButton.style.display = 'flex';
+      } else {
+        uploadButton.style.display = 'none';
+      }
+    } else {
+      countDiv.textContent = '';
+      previewDiv.style.display = 'none';
+      uploadButton.style.display = 'none';
+    }
+    
+    updateAddButtonState();
+  }
+
+  function removeFileFromPreview(index) {
+    const fileToRemove = selectedFiles[index];
+    selectedFiles.splice(index, 1);
+    
+    // Clear the corresponding file input
+    const inputs = document.querySelectorAll('#fileInputsContainer input[type="file"]');
+    inputs.forEach(input => {
+      if (input.files && input.files.length > 0) {
+        const inputFile = input.files[0];
+        if (inputFile.name === fileToRemove.name && 
+            inputFile.size === fileToRemove.size && 
+            inputFile.lastModified === fileToRemove.lastModified) {
+          input.value = '';
+        }
+      }
+    });
+    
+    updateFilePreview();
+  }
+
+  // Handle form submission
+  document.getElementById('uploadForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    // Validate minimum and maximum
+    if (selectedFiles.length < 3) {
+      showMessage('Minimum 3 images required. Please select at least 3 images.', 'error');
+      return;
+    }
+    
+    if (selectedFiles.length > 6) {
+      showMessage('Maximum 6 images allowed. Please select 6 or fewer images.', 'error');
+      return;
+    }
+  
+    // Check current banner count
+    fetch('/api/banners/list', {
+      credentials: 'include'
+    })
+      .then(res => res.json())
+      .then(data => {
+        const currentCount = data.success ? data.banners.length : 0;
+        const totalAfterUpload = currentCount + selectedFiles.length;
+        
+        if (totalAfterUpload > 6) {
+          const canUpload = 6 - currentCount;
+          if (canUpload <= 0) {
+            showMessage('Maximum 6 banners already uploaded. Please delete some banners first.', 'error');
+            return;
+          }
+          if (canUpload < 3) {
+            showMessage(`You can only upload ${canUpload} more image(s), but minimum 3 images required. Please delete some banners first.`, 'error');
+            return;
+          }
+          showMessage(`You can only upload ${canUpload} more image(s). Maximum 6 banners allowed.`, 'error');
+          return;
+        }
+        
+        // Create FormData with selected files
+        const formData = new FormData();
+        selectedFiles.forEach((file) => {
+          formData.append('banners', file);
+        });
+        
+        const uploadButton = document.getElementById('uploadButton');
+        uploadButton.disabled = true;
+        uploadButton.innerHTML = `<i class="bi bi-hourglass-split"></i> Uploading ${selectedFiles.length} image(s)...`;
+        
+        fetch('/api/banners/upload', {
+          method: 'POST',
+          body: formData,
+          credentials: 'include'
+        })
+          .then(res => res.json())
+          .then(data => {
+            if (data.success) {
+              showMessage(`${data.uploaded || selectedFiles.length} banner(s) uploaded successfully!`, 'success');
+              // Reset form
+              selectedFiles = [];
+              document.getElementById('fileInputsContainer').innerHTML = '';
+              fileInputCounter = 0;
+              initFileInputs(); // Reinitialize with 3 inputs
+              document.getElementById('fileCount').textContent = '';
+              document.getElementById('selectedFilesPreview').style.display = 'none';
+              document.getElementById('uploadButton').style.display = 'none';
+              loadBanners();
+            } else {
+              showMessage('Error: ' + (data.error || 'Upload failed'), 'error');
+            }
+          })
+          .catch(err => {
+            console.error('Error uploading banners:', err);
+            showMessage('Error uploading banners', 'error');
+          })
+          .finally(() => {
+            uploadButton.disabled = false;
+            uploadButton.innerHTML = '<i class="bi bi-upload"></i> Upload Banners';
+          });
+      })
+      .catch(err => {
+        console.error('Error checking banner count:', err);
+        showMessage('Error checking banner count', 'error');
+      });
+  });
+
+  function showMessage(message, type) {
+    const messageDiv = document.getElementById('uploadMessage');
+    messageDiv.className = type === 'error' ? 'error-message' : 'success-message';
+    messageDiv.textContent = message;
+    messageDiv.style.display = 'block';
+    
+    setTimeout(() => {
+      messageDiv.style.display = 'none';
+    }, 5000);
+  }
+
+  // Initialize file inputs on page load
+  initFileInputs();
+  
+  // Load banners on page load
+  loadBanners();
+</script>
+{% endblock %}

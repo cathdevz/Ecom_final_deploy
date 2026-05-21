@@ -1,0 +1,163 @@
+{% extends "super_admin_base.html" %}
+
+{% block title %}Commission Management - Super Admin{% endblock %}
+
+{% set active_page = 'commission' %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='super_admin_commission.css') }}" />
+{% endblock %}
+
+{% block page_title %}Commission Management{% endblock %}
+
+{% block content %}
+<!-- Commission Management Section -->
+<div class="seller-page-container">
+  <div class="seller-header-row">
+    <div class="commission-controls">
+      <div class="commission-setting">
+        <label for="commission-rate">Rate:</label>
+        <input type="number" id="commission-rate" value="5" min="0" max="50" step="0.1" readonly>
+        <span class="readonly-note">%</span>
+      </div>
+      <div class="filters" style="display:flex; gap:6px; align-items:center; margin-left:12px;">
+        <label for="yearSelect" style="font-size:11px; color:#e6eef8;">Year</label>
+        <select id="yearSelect" class="filter-dropdown"></select>
+        <label for="monthSelect" style="font-size:11px; color:#e6eef8;">Month</label>
+        <select id="monthSelect" class="filter-dropdown">
+          <option value="">All</option>
+          <option value="1">Jan</option>
+          <option value="2">Feb</option>
+          <option value="3">Mar</option>
+          <option value="4">Apr</option>
+          <option value="5">May</option>
+          <option value="6">Jun</option>
+          <option value="7">Jul</option>
+          <option value="8">Aug</option>
+          <option value="9">Sep</option>
+          <option value="10">Oct</option>
+          <option value="11">Nov</option>
+          <option value="12">Dec</option>
+        </select>
+        <button id="resetFilters" type="button" class="filter-reset-btn">Reset</button>
+      </div>
+    </div>
+    <div class="commission-totals" style="display:flex;gap:10px;align-items:center;">
+      <div style="background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.008)); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.04); border-radius:8px;padding:6px 10px; box-shadow: 0 20px 60px rgba(2,6,23,0.75), inset 0 1px 0 rgba(255,255,255,0.01);">
+        <div style="font-size:9px;color:rgba(200,210,220,0.6);">Total Sales</div>
+        <div id="total-sales" style="font-weight:700;font-size:13px;color:#e6eef8;">₱0.00</div>
+      </div>
+      <div style="background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.008)); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.04); border-radius:8px;padding:6px 10px; box-shadow: 0 20px 60px rgba(2,6,23,0.75), inset 0 1px 0 rgba(255,255,255,0.01);">
+        <div style="font-size:9px;color:rgba(200,210,220,0.6);">Total Commission</div>
+        <div id="total-commission" style="font-weight:700;font-size:13px;color:#e6eef8;">₱0.00</div>
+      </div>
+      <div style="background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.008)); backdrop-filter:blur(10px); border:1px solid rgba(255,255,255,0.04); border-radius:8px;padding:6px 10px; box-shadow: 0 20px 60px rgba(2,6,23,0.75), inset 0 1px 0 rgba(255,255,255,0.01);">
+        <div style="font-size:9px;color:rgba(200,210,220,0.6);">Available Balance</div>
+        <div id="available-balance" style="font-weight:700;font-size:13px;color:#10b981;">₱0.00</div>
+      </div>
+    </div>
+  </div>
+  <div class="seller-table-container">
+    <div class="seller-table-header">
+      <div>Transaction ID</div>
+      <div>Seller</div>
+      <div>Customer</div>
+      <div>Product</div>
+      <div>Sale Amount</div>
+      <div>Commission</div>
+      <div>Status</div>
+    </div>
+    <div class="seller-table-body" id="commission-table-body">
+      <!-- Commission data will be populated by JavaScript -->
+    </div>
+    <div class="seller-table-empty" id="emptyState">
+      <span>No commission data found.</span>
+    </div>
+  </div>
+  
+  <!-- Action Buttons Below Table -->
+  <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:12px;padding:0 4px;">
+    <button id="printMonthlyRecords" type="button" style="padding:6px 14px; border-radius:8px; border:1px solid rgba(79,70,229,0.12); background:linear-gradient(135deg, #4f46e5 0%, #1f1744 100%); color:#fff; cursor:pointer; font-weight:500; font-size:12px; box-shadow: 0 8px 28px rgba(79,70,229,0.12); transition: transform 220ms cubic-bezier(.18,.9,.2,1), box-shadow 220ms ease; display:flex; align-items:center; gap:6px;">
+      <i class="bi bi-printer"></i> Print Monthly Records
+    </button>
+    <button id="withdrawButton" type="button" style="padding:6px 14px; border-radius:8px; border:1px solid rgba(16,185,129,0.12); background:linear-gradient(135deg, #10b981 0%, #047857 100%); color:#fff; cursor:pointer; font-weight:600; font-size:12px; box-shadow: 0 8px 28px rgba(16,185,129,0.12); transition: transform 220ms cubic-bezier(.18,.9,.2,1), box-shadow 220ms ease; display:flex; align-items:center; gap:6px;">
+      <i class="bi bi-wallet2"></i> Withdraw
+    </button>
+  </div>
+</div>
+
+<!-- Modal for detailed view -->
+<div class="modal" id="detailModal">
+  <div class="modal-content">
+    <span class="close">&times;</span>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<!-- Withdraw Modal -->
+<div class="modal" id="withdrawModal" style="display:none;position:fixed;z-index:10000;left:0;top:0;width:100%;height:100%;overflow:auto;background-color:rgba(0,0,0,0.7);">
+  <div class="modal-content" style="background-color:rgba(40, 40, 40, 0.95);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);margin:8% auto;padding:20px;border:2px solid rgba(255,255,255,0.2);border-radius:12px;width:92%;max-width:700px;box-shadow:0 8px 32px rgba(0,0,0,0.5);">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+      <h2 style="margin:0;color:#fff;font-size:16px;">Withdraw Commission</h2>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <button id="toggleHistoryBtn" type="button" style="padding:6px 12px;border-radius:5px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.08);color:#fff;cursor:pointer;font-weight:500;font-size:11px;display:flex;align-items:center;gap:4px;">
+          <i class="bi bi-clock-history"></i> <span id="historyBtnText">Show History</span>
+        </button>
+        <span class="close" id="closeWithdrawModal" style="color:#fff;font-size:22px;font-weight:bold;cursor:pointer;line-height:16px;">&times;</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:16px;">
+      <!-- Withdrawal Form Section -->
+      <div id="withdrawFormSection" style="flex:1;min-width:280px;">
+        <div id="withdrawModalBody">
+          <div style="margin-bottom:14px;">
+            <label style="display:block;margin-bottom:6px;font-weight:500;color:#fff;font-size:12px;">Available Balance:</label>
+            <div id="modalAvailableBalance" style="padding:8px;background:rgba(60,60,60,0.4);border:1px solid rgba(255,255,255,0.2);border-radius:5px;font-size:15px;font-weight:700;color:#fff;"></div>
+            <small style="color:rgba(255,255,255,0.6);font-size:10px;display:block;margin-top:3px;">Updates every 5 seconds</small>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label for="withdrawalAmount" style="display:block;margin-bottom:6px;font-weight:500;color:#fff;font-size:12px;">Amount:</label>
+            <input type="number" id="withdrawalAmount" step="0.01" min="0" placeholder="Enter amount" style="width:100%;padding:8px;border:1px solid rgba(255,255,255,0.2);border-radius:5px;font-size:12px;color:#fff;background:rgba(60,60,60,0.4);box-sizing:border-box;">
+            <small style="color:rgba(255,255,255,0.6);font-size:10px;display:block;margin-top:3px;">Max: <span id="maxAmount"></span></small>
+          </div>
+          <div style="margin-bottom:14px;">
+            <label for="withdrawalNotes" style="display:block;margin-bottom:6px;font-weight:500;color:#fff;font-size:12px;">Notes (Optional):</label>
+            <textarea id="withdrawalNotes" rows="2" placeholder="Add notes..." style="width:100%;padding:8px;border:1px solid rgba(255,255,255,0.2);border-radius:5px;font-size:12px;resize:vertical;color:#fff;background:rgba(60,60,60,0.4);box-sizing:border-box;"></textarea>
+          </div>
+          <div id="withdrawError" style="color:#ff6b6b;font-size:11px;margin-bottom:12px;display:none;"></div>
+          <div style="display:flex;gap:8px;justify-content:flex-end;">
+            <button id="cancelWithdraw" type="button" style="padding:6px 14px;border-radius:5px;border:1px solid rgba(255,255,255,0.3);background:rgba(255,255,255,0.08);color:#fff;cursor:pointer;font-weight:500;font-size:11px;">Cancel</button>
+            <button id="confirmWithdraw" type="button" style="padding:6px 14px;border-radius:5px;border:1px solid rgba(255,255,255,0.3);background:rgba(76,175,80,0.25);color:#fff;cursor:pointer;font-weight:500;font-size:11px;">Confirm</button>
+          </div>
+        </div>
+      </div>
+      
+      <!-- History Section -->
+      <div id="withdrawHistorySection" style="flex:1;min-width:280px;display:none;border-left:1px solid rgba(255,255,255,0.2);padding-left:14px;max-height:400px;overflow-y:auto;">
+        <h3 style="margin:0 0 10px 0;font-size:12px;font-weight:600;color:#fff;">History</h3>
+        <div style="overflow-x:auto;">
+          <table style="width:100%;border-collapse:collapse;font-size:10px;color:#fff;">
+            <thead>
+              <tr style="background:rgba(60,60,60,0.3);border-bottom:1px solid rgba(255,255,255,0.15);">
+                <th style="padding:6px;text-align:left;font-weight:600;color:#fff;font-size:10px;">Date</th>
+                <th style="padding:6px;text-align:right;font-weight:600;color:#fff;font-size:10px;">Total Commission</th>
+                <th style="padding:6px;text-align:right;font-weight:600;color:#fff;font-size:10px;">Amount</th>
+                <th style="padding:6px;text-align:left;font-weight:600;color:#fff;font-size:10px;">Notes</th>
+              </tr>
+            </thead>
+            <tbody id="historyTableBody">
+              <tr>
+                <td colspan="4" style="padding:20px;text-align:center;color:#fff;font-size:10px;">Loading...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('js_file', filename='super_admin_commission.js') }}"></script>
+{% endblock %}

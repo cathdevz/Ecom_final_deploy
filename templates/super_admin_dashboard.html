@@ -1,0 +1,184 @@
+{% extends "super_admin_base.html" %}
+
+{% block title %}Super Admin Dashboard{% endblock %}
+
+{% set active_page = 'dashboard' %}
+
+{% block extra_css %}
+<style>
+/* Loading spinner styles */
+.loading-spinner {
+  display: inline-block;
+  width: 16px;
+  height: 16px;
+  border: 2px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s ease-in-out infinite;
+  vertical-align: middle;
+  margin-right: 4px;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Loading state for stat numbers */
+.stat-number.loading {
+  color: rgba(255,255,255,0.7);
+  font-size: 14px;
+}
+
+/* Stat card hover effect with loading */
+.stat-card.loading {
+  opacity: 0.8;
+  pointer-events: none;
+}
+</style>
+{% endblock %}
+
+{% block page_title %}Super Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="dashboard-container">
+  <div class="stats-grid">
+    <a href="{{ url_for('super_admin.seller_approvals') }}" class="stat-card-link">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-person-check"></i></div>
+        <div class="stat-content">
+          <div class="stat-number" id="pending-sellers">0</div>
+          <div class="stat-label">Pending Sellers</div>
+        </div>
+      </div>
+    </a>
+    <a href="{{ url_for('super_admin.product_approvals') }}" class="stat-card-link">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-clipboard2-check"></i></div>
+        <div class="stat-content">
+          <div class="stat-number" id="pending-products">0</div>
+          <div class="stat-label">Pending Products</div>
+        </div>
+      </div>
+    </a>
+    <a href="{{ url_for('super_admin.rider_approvals') }}" class="stat-card-link">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-bicycle"></i></div>
+        <div class="stat-content">
+          <div class="stat-number" id="pending-riders">0</div>
+          <div class="stat-label">Pending Riders</div>
+        </div>
+      </div>
+    </a>
+    <a href="{{ url_for('super_admin.customer_management') }}" class="stat-card-link">
+      <div class="stat-card">
+        <div class="stat-icon"><i class="bi bi-person-lines-fill"></i></div>
+        <div class="stat-content">
+          <div class="stat-number" id="total-customers">0</div>
+          <div class="stat-label">Total Customers</div>
+        </div>
+      </div>
+    </a>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Show loading state for dashboard stats
+  function showLoadingState() {
+    const statIds = ['pending-sellers', 'pending-products', 'pending-riders', 'total-customers'];
+    statIds.forEach(id => {
+      const element = document.getElementById(id);
+      if (element) {
+        element.classList.add('loading');
+        element.innerHTML = '<span class="loading-spinner"></span>Loading...';
+      }
+    });
+    
+    // Add loading class to all stat cards
+    document.querySelectorAll('.stat-card').forEach(card => {
+      card.classList.add('loading');
+    });
+  }
+
+  // Hide loading state
+  function hideLoadingState() {
+    const statIds = ['pending-sellers', 'pending-products', 'pending-riders', 'total-customers'];
+    statIds.forEach(id => {
+      const element = document.getElementById(id);
+      if (element) {
+        element.classList.remove('loading');
+      }
+    });
+    
+    // Remove loading class from all stat cards
+    document.querySelectorAll('.stat-card').forEach(card => {
+      card.classList.remove('loading');
+    });
+  }
+
+  // Fetch and update dashboard stats
+  async function fetchDashboardStats() {
+    try {
+      // Show loading state
+      showLoadingState();
+      
+      const response = await fetch("{{ url_for('super_admin.api_stats') }}");
+      if (!response.ok) throw new Error('Failed to fetch dashboard data');
+      
+      const data = await response.json();
+      
+      // Update the stat numbers with animation
+      const updates = [
+        { id: 'pending-sellers', value: data.pending_sellers || 0 },
+        { id: 'pending-products', value: data.pending_products || 0 },
+        { id: 'pending-riders', value: data.pending_riders || 0 },
+        { id: 'total-customers', value: data.total_customers || 0 }
+      ];
+      
+      updates.forEach(({ id, value }) => {
+        const element = document.getElementById(id);
+        if (element) {
+          // Animate the number change
+          animateValue(element, 0, value, 500);
+        }
+      });
+      
+    } catch (error) {
+      console.error('Error fetching dashboard stats:', error);
+      // Show error state
+      const statIds = ['pending-sellers', 'pending-products', 'pending-riders', 'total-customers'];
+      statIds.forEach(id => {
+        const element = document.getElementById(id);
+        if (element) {
+          element.classList.remove('loading');
+          element.innerHTML = '—';
+          element.style.color = '#ff6b6b';
+        }
+      });
+    } finally {
+      // Always hide loading state
+      setTimeout(hideLoadingState, 200);
+    }
+  }
+
+  // Animate number changes
+  function animateValue(element, start, end, duration) {
+    const startTimestamp = Date.now();
+    const step = () => {
+      const timestamp = Date.now();
+      const progress = Math.min((timestamp - startTimestamp) / duration, 1);
+      const value = Math.floor(progress * (end - start) + start);
+      element.textContent = value;
+      element.style.color = '#fff'; // Reset color
+      if (progress < 1) {
+        window.requestAnimationFrame(step);
+      }
+    };
+    window.requestAnimationFrame(step);
+  }
+
+  // Call the function when the page loads
+  document.addEventListener('DOMContentLoaded', fetchDashboardStats);
+</script>
+{% endblock %}

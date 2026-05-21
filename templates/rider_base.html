@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{% block title %}Rider{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='rider_floating_sidebar.css') }}" />
+    <style>
+      /* Toolbar matching seller products design with black background */
+      .toolbar { 
+        display: grid; 
+        grid-template-columns: auto 1fr auto; 
+        align-items: center; 
+        gap: 16px; 
+        margin-bottom: 16px;
+        background: rgba(0, 0, 0, 0.8) !important;
+        backdrop-filter: blur(20px) saturate(180%);
+        -webkit-backdrop-filter: blur(20px) saturate(180%);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        border-radius: 16px;
+        padding: 12px 20px;
+        min-height: 60px;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+        position: sticky;
+        top: 0;
+        z-index: 10;
+        transition: all 0.3s ease;
+      }
+      .toolbar:hover {
+        background: rgba(0, 0, 0, 0.9) !important;
+        border-color: rgba(255, 255, 255, 0.15);
+        box-shadow: 0 8px 40px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      }
+      .toolbar h1 { 
+        margin: 0; 
+        font-size: 16px; 
+        font-weight: 700; 
+        color: #ffffff;
+        text-transform: uppercase;
+        letter-spacing: 2px;
+        font-family: 'Orbitron', system-ui, sans-serif;
+        text-shadow: 0 1px 3px rgba(0, 0, 0, 0.5);
+        position: relative;
+        padding-left: 12px;
+      }
+      .toolbar h1::before {
+        content: '';
+        position: absolute;
+        left: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 4px;
+        height: 60%;
+        background: linear-gradient(to bottom, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.1));
+        border-radius: 4px;
+        box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+      }
+      .toolbar .back-btn {
+        background: rgba(255,255,255,0.03);
+        border: 1px solid rgba(255,255,255,0.08);
+        color: #ffffff;
+        width: 40px;
+        height: 40px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: background 0.18s ease, transform 0.12s ease;
+        border: none;
+      }
+      .toolbar .back-btn svg { display: block; }
+      .toolbar .back-btn:hover { background: rgba(255,255,255,0.08); transform: translateY(-2px); }
+      .search { 
+        position: relative; 
+        justify-self: center; 
+      }
+      .search svg {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 14px;
+        height: 14px;
+        color: #cccccc;
+        transition: color 0.2s ease;
+        pointer-events: none;
+      }
+      .search:hover svg {
+        color: #ffffff;
+      }
+      .search input { 
+        width: 400px; 
+        max-width: 40vw; 
+        height: 32px; 
+        padding: 0 12px 0 36px; 
+        border: 1px solid rgba(255, 255, 255, 0.2); 
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        -webkit-backdrop-filter: blur(10px);
+        border-radius: 999px; 
+        color: #ffffff;
+        font-size: 10px;
+        font-family: 'Inter', system-ui, sans-serif;
+        transition: all 0.3s ease;
+        box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      }
+      .search input::placeholder {
+        color: #cccccc;
+      }
+      .search input:focus {
+        outline: none;
+        border-color: rgba(255, 255, 255, 0.4);
+        background: rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1);
+      }
+
+      .brand { 
+        font-weight: 900; 
+        letter-spacing: .04em; 
+        display: flex; 
+        align-items: center; 
+        gap: 8px; 
+        margin-right: 50px; 
+        justify-self: end;
+      }
+      .brand img { 
+        width: 100px; 
+        height: auto; 
+        filter: brightness(0) invert(1);
+        transition: transform 0.3s ease;
+      }
+      .brand:hover img {
+        transform: scale(1.05);
+      }
+
+      /* Notification Popup Styles (for Report Successful) */
+      .notification-popup {
+        position: fixed;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        background: rgba(30, 30, 35, 0.4);
+        backdrop-filter: blur(20px);
+        -webkit-backdrop-filter: blur(20px);
+        border: 1px solid rgba(255, 255, 255, 0.2);
+        border-radius: 12px;
+        padding: 14px 24px;
+        z-index: 10000;
+        opacity: 0;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        pointer-events: none;
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        max-width: 350px;
+        width: 90vw;
+        font-size: 13px;
+        font-weight: 500;
+        color: #ffffff;
+        text-align: center;
+      }
+
+      .notification-popup.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .notification-popup-icon {
+        flex-shrink: 0;
+        width: 28px;
+        height: 28px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2px solid #ffffff;
+        border-radius: 50%;
+      }
+
+      .notification-popup-icon svg {
+        width: 16px;
+        height: 16px;
+        stroke: #ffffff;
+        color: #ffffff;
+      }
+
+      .notification-popup-message {
+        font-size: 14px;
+        color: #ffffff;
+        font-weight: 500;
+      }
+
+      .notification-popup-backdrop {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.5);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        z-index: 9999;
+        opacity: 0;
+        transition: opacity 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        pointer-events: none;
+      }
+
+      .notification-popup-backdrop.show {
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      @media (max-width: 480px) {
+        .notification-popup {
+          padding: 12px 20px;
+          max-width: 85vw;
+          font-size: 12px;
+          gap: 8px;
+        }
+
+        .notification-popup-icon {
+          width: 24px;
+          height: 24px;
+          border-width: 1.5px;
+        }
+
+        .notification-popup-icon svg {
+          width: 14px;
+          height: 14px;
+        }
+
+        .notification-popup-message {
+          font-size: 12px;
+        }
+      }
+    </style>
+    {% block extra_css %}{% endblock %}
+    <link rel="stylesheet" href="{{ url_for('static', filename='message_button.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='buyer_popup_styles.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='rider_orders_realtime.css') }}" />
+  </head>
+  <body>
+    {% include '_rider_floating_sidebar.html' %}
+    <div class="orders-app">
+      <main class="content rider-content-wrapper">
+        <header class="toolbar">
+          {% block header %}
+          {% block header_back_button %}
+          {% endblock %}
+          <h1>{% block header_title %}Rider Dashboard{% endblock %}</h1>
+          {% block header_search %}
+          <div class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor"/><line x1="16.5" y1="16.5" x2="22" y2="22" stroke="currentColor"/></svg>
+            <input aria-label="Search" placeholder="Search" />
+          </div>
+          {% endblock %}
+          <div class="brand"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Stravo" /></div>
+          {% endblock %}
+        </header>
+        
+        {% block content %}{% endblock %}
+      </main>
+    </div>
+    {% include '_message_button.html' %}
+    
+    {% block extra_html %}{% endblock %}
+    
+    {% block scripts %}{% endblock %}
+    <script src="{{ url_for('js_file', filename='buyer_popup_utils.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='logout_modal.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='message_rider.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='message_count_realtime.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='table_search.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='realtime_rider_sync.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='rider_orders_realtime.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='rider_orders_auto_refresh.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='unified_realtime.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='instant_order_update.js') }}"></script>
+  </body>
+</html>
+

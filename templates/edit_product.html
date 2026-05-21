@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Product - {{ product.product_name }}</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/add-product-responsive.css') }}">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="{{ url_for('static', filename='buyer_popup_styles.css') }}" />
+  <style>
+    .preview-image {
+      max-width: 100px;
+      max-height: 100px;
+      margin: 5px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      padding: 5px;
+    }
+    .image-preview {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 15px;
+    }
+    .image-container {
+      position: relative;
+      display: inline-block;
+      margin: 5px;
+    }
+    .image-actions {
+      margin-top: 5px;
+      display: flex;
+      gap: 5px;
+    }
+    .remove-image {
+      position: absolute;
+      top: 5px;
+      right: 5px;
+      background: rgba(255, 0, 0, 0.7);
+      color: white;
+      border: none;
+      border-radius: 50%;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Edit Product: {{ product.product_name }}</h2>
+    <p class="text-muted">Update the details of your product below.</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('seller_product_update', product_id=product.product_id) }}" enctype="multipart/form-data" id="productForm">
+      <div class="row">
+        <div class="col-md-6">
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5>Basic Information</h5>
+            </div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label for="product_name" class="form-label">Product Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="product_name" name="product_name" value="{{ product.product_name }}" required>
+              </div>
+
+              <div class="mb-3">
+                <label for="description" class="form-label">Description</label>
+                <textarea class="form-control" id="description" name="description" rows="3">{{ product.description }}</textarea>
+              </div>
+
+              <div class="row">
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="price" class="form-label">Price (₱) <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                      <span class="input-group-text">₱</span>
+                      <input type="number" class="form-control" id="price" name="price" step="0.01" min="0" value="{{ '%.2f'|format(product.price) }}" required>
+                    </div>
+                  </div>
+                </div>
+                <div class="col-md-6">
+                  <div class="mb-3">
+                    <label for="category" class="form-label">Category <span class="text-danger">*</span></label>
+                    <select class="form-select" id="category" name="category" required>
+                      <option value="" disabled>Select a category</option>
+                      {% if categories %}
+                        {% for cat in categories %}
+                          <option value="{{ cat }}" {% if product.category == cat %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                      {% else %}
+                        <option value="Suits & Blazers" {% if product.category == 'Suits & Blazers' %}selected{% endif %}>Suits & Blazers</option>
+                        <option value="Casual Shirts" {% if product.category == 'Casual Shirts' %}selected{% endif %}>Casual Shirts</option>
+                        <option value="Pants" {% if product.category == 'Pants' %}selected{% endif %}>Pants</option>
+                        <option value="Outerwear & Jackets" {% if product.category == 'Outerwear & Jackets' %}selected{% endif %}>Outerwear & Jackets</option>
+                        <option value="Activewear & Fitness Gear" {% if product.category == 'Activewear & Fitness Gear' %}selected{% endif %}>Activewear & Fitness Gear</option>
+                        <option value="Shoes" {% if product.category == 'Shoes' %}selected{% endif %}>Shoes</option>
+                        <option value="Accessories" {% if product.category == 'Accessories' %}selected{% endif %}>Accessories</option>
+                        <option value="Grooming Products" {% if product.category == 'Grooming Products' %}selected{% endif %}>Grooming Products</option>
+                      {% endif %}
+                    </select>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5>Product Images</h5>
+            </div>
+            <div class="card-body">
+              <div class="mb-3">
+                <label for="images" class="form-label">Upload New Images (Optional)</label>
+                <input type="file" class="form-control" id="images" name="images" accept="image/*" multiple>
+                <div class="form-text">Select new images to add to your product. First image will be used as the main product image.</div>
+              </div>
+              
+              <div class="mb-3">
+                <label class="form-label">Current Images</label>
+                <div class="image-preview" id="imagePreview">
+                  {% for image in product.images %}
+                    <div class="image-container">
+                      <img src="{{ url_for('static', filename='uploads/' + image.image_url) }}" alt="Product Image" class="preview-image">
+                      <div class="image-actions">
+                        {% if not image.is_primary %}
+                          <button type="button" class="btn btn-sm btn-primary set-primary" 
+                                  data-image-id="{{ image.image_id }}">
+                            Set Primary
+                          </button>
+                        {% else %}
+                          <span class="badge bg-success">Primary</span>
+                        {% endif %}
+                        {% if product.images|length > 1 %}
+                          <button type="button" class="btn btn-sm btn-danger delete-image" 
+                                  data-image-id="{{ image.image_id }}">
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        {% endif %}
+                      </div>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-md-6">
+          <div class="card mb-4">
+            <div class="card-header">
+              <h5>Variants</h5>
+            </div>
+            <div class="card-body">
+              <div class="mb-4">
+                <h6>Available Sizes <span class="text-danger">*</span></h6>
+                <div class="d-flex flex-wrap gap-3" id="sizesContainer">
+                  {% set available_sizes = ['XS', 'S', 'M', 'L', 'XL', 'XXL'] %}
+                  {% for size in available_sizes %}
+                    {% set size_data = product.sizes|selectattr('size_name', 'equalto', size)|list %}
+                    {% set is_checked = size_data|length > 0 %}
+                    <div class="form-check size-option d-flex align-items-center gap-2">
+                      <input class="form-check-input size-checkbox" type="checkbox" 
+                             id="size-{{ size }}" name="sizes" value="{{ size }}" 
+                             {{ 'checked' if is_checked else '' }}>
+                      <label class="form-check-label" for="size-{{ size }}">
+                        {{ size }}
+                      </label>
+                      <input type="number" class="form-control form-control-sm size-quantity ms-2" 
+                             style="width: 80px;"
+                             name="quantities" 
+                             placeholder="Qty" 
+                             min="0" 
+                             data-size="{{ size }}" 
+                             value="{{ size_data[0].quantity if is_checked else '0' }}"
+                             {{ 'disabled' if not is_checked else '' }}>
+                    </div>
+                  {% endfor %}
+                </div>
+              </div>
+
+              <div class="mb-4">
+                <h6>Colors</h6>
+                <div id="colorsContainer">
+                  {% if product.colors %}
+                    {% for color in product.colors %}
+                      <div class="color-input-group mb-2">
+                        <div class="input-group">
+                          <input type="color" class="form-control form-control-color color-picker" 
+                                 name="color_codes[]" value="{{ color.color_code }}" 
+                                 oninput="updateColorPreview(this)">
+                          <input type="text" class="form-control color-name" 
+                                 placeholder="Color name" name="color_names[]" 
+                                 value="{{ color.color_name }}">
+                          <button type="button" class="btn btn-outline-danger remove-color" {{ 'disabled' if loop.first else '' }}>
+                            <i class="bi bi-trash"></i>
+                          </button>
+                        </div>
+                      </div>
+                    {% endfor %}
+                  {% else %}
+                    <div class="color-input-group mb-2">
+                      <div class="input-group">
+                        <input type="color" class="form-control form-control-color color-picker" 
+                               name="color_codes[]" value="#000000" 
+                               oninput="updateColorPreview(this)">
+                        <input type="text" class="form-control color-name" 
+                               placeholder="Color name" name="color_names[]">
+                        <button type="button" class="btn btn-outline-danger remove-color" disabled>
+                          <i class="bi bi-trash"></i>
+                        </button>
+                      </div>
+                    </div>
+                  {% endif %}
+                </div>
+                <button type="button" class="btn btn-sm btn-outline-secondary mt-2" id="addColorBtn">
+                  + Add Color
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="d-flex justify-content-between mt-4">
+        <a href="{{ url_for('seller_products') }}" class="btn btn-secondary">Cancel</a>
+        <div>
+          <button type="submit" class="btn btn-primary">Update Product</button>
+        </div>
+      </div>
+    </form>
+  </div>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('js_file', filename='buyer_popup_utils.js') }}"></script>
+  <script>
+    // Image preview functionality for new uploads
+    document.getElementById('images').addEventListener('change', function(e) {
+      const preview = document.getElementById('imagePreview');
+      
+      for (const file of this.files) {
+        if (!file.type.match('image.*')) continue;
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+          const container = document.createElement('div');
+          container.className = 'image-container';
+          container.innerHTML = `
+            <img src="${e.target.result}" class="preview-image">
+            <div class="image-actions">
+              <span class="badge bg-info">New</span>
+            </div>
+          `;
+          preview.appendChild(container);
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
+    // Size quantity toggle
+    document.getElementById('sizesContainer').addEventListener('change', function(e) {
+      if (e.target.classList.contains('size-checkbox')) {
+        const quantityInput = e.target.nextElementSibling.nextElementSibling;
+        if (e.target.checked) {
+          quantityInput.disabled = false;
+          quantityInput.required = true;
+          if (quantityInput.value === '0') {
+            quantityInput.value = '1'; // Default to 1 if previously 0
+          }
+        } else {
+          quantityInput.disabled = true;
+          quantityInput.required = false;
+          quantityInput.value = '0';
+        }
+      }
+    });
+
+    // Update color preview when color input changes
+    function updateColorPreview(input) {
+      const colorNameInput = input.nextElementSibling;
+      colorNameInput.style.borderLeftColor = input.value;
+    }
+
+    // Add new color input
+    document.getElementById('addColorBtn').addEventListener('click', function() {
+      const colorsContainer = document.getElementById('colorsContainer');
+      const newColorGroup = document.createElement('div');
+      newColorGroup.className = 'color-input-group mb-2';
+      newColorGroup.innerHTML = `
+        <div class="input-group">
+          <input type="color" class="form-control form-control-color color-picker" 
+                 name="color_codes[]" value="#000000" 
+                 oninput="updateColorPreview(this)">
+          <input type="text" class="form-control color-name" 
+                 placeholder="Color name" name="color_names[]">
+          <button type="button" class="btn btn-outline-danger remove-color">
+            Remove
+          </button>
+        </div>
+      `;
+      colorsContainer.appendChild(newColorGroup);
+      
+      // Enable all remove buttons when adding a new color
+      const removeButtons = document.querySelectorAll('.remove-color');
+      if (removeButtons.length > 1) {
+        removeButtons.forEach(btn => btn.disabled = false);
+      }
+    });
+
+    // Remove color input
+    document.addEventListener('click', function(e) {
+      if (e.target.classList.contains('remove-color')) {
+        const colorGroup = e.target.closest('.color-input-group');
+        if (colorGroup) {
+          colorGroup.remove();
+          
+          // Disable remove button if only one color input remains
+          const removeButtons = document.querySelectorAll('.remove-color');
+          if (removeButtons.length === 1) {
+            removeButtons[0].disabled = true;
+          }
+        }
+      }
+    });
+
+    // Set primary image
+    document.addEventListener('click', function(e) {
+      if (e.target.closest('.set-primary')) {
+        const button = e.target.closest('.set-primary');
+        const imageId = button.dataset.imageId;
+        
+        fetch(`/seller/products/{{ product.product_id }}/set-primary-image`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({ image_id: imageId })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (!data.error) {
+            // Update UI to show new primary image
+            document.querySelectorAll('.badge.bg-success').forEach(el => {
+              el.textContent = 'Set Primary';
+              el.className = 'btn btn-sm btn-primary set-primary';
+              el.dataset.imageId = imageId;
+            });
+            
+            // Update the clicked button
+            button.outerHTML = '<span class="badge bg-success">Primary</span>';
+            
+            // Show success message
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show';
+            alert.role = 'alert';
+            alert.innerHTML = `
+              Primary image updated successfully.
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            document.querySelector('.container').insertBefore(alert, document.querySelector('h2').nextElementSibling);
+            
+            // Auto-dismiss after 3 seconds
+            setTimeout(() => {
+              const bsAlert = new bootstrap.Alert(alert);
+              bsAlert.close();
+            }, 3000);
+          } else {
+            throw new Error(data.error || 'Failed to update primary image');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('Error: ' + error.message);
+        });
+      }
+    });
+
+    // Delete image
+    document.addEventListener('click', function(e) {
+      const deleteBtn = e.target.closest('.delete-image');
+      if (deleteBtn) {
+        if (!confirm('Are you sure you want to delete this image?')) {
+          return;
+        }
+        
+        const imageId = deleteBtn.dataset.imageId;
+        fetch(`/seller/products/{{ product.product_id }}/delete-image`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-Requested-With': 'XMLHttpRequest'
+          },
+          body: JSON.stringify({ image_id: imageId })
+        })
+        .then(response => response.json())
+        .then(data => {
+          if (!data.error) {
+            // Remove the image container
+            deleteBtn.closest('.image-container').remove();
+            
+            // Show success message
+            const alert = document.createElement('div');
+            alert.className = 'alert alert-success alert-dismissible fade show';
+            alert.role = 'alert';
+            alert.innerHTML = `
+              Image deleted successfully.
+              <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+            document.querySelector('.container').insertBefore(alert, document.querySelector('h2').nextElementSibling);
+            
+            // Auto-dismiss after 3 seconds
+            setTimeout(() => {
+              const bsAlert = new bootstrap.Alert(alert);
+              bsAlert.close();
+            }, 3000);
+          } else {
+            throw new Error(data.error || 'Failed to delete image');
+          }
+        })
+        .catch(error => {
+          console.error('Error:', error);
+          alert('Error: ' + error.message);
+        });
+      }
+    });
+    // Form validation
+    document.getElementById('productForm').addEventListener('submit', function(e) {
+      // Check if at least one size is selected
+      const sizeSelected = document.querySelectorAll('.size-checkbox:checked').length > 0;
+      
+      if (!sizeSelected) {
+        e.preventDefault();
+        alert('Please select at least one size.');
+        return false;
+      }
+      
+      // Check if at least one color is added
+      const colorNames = Array.from(document.getElementsByName('color_names[]'));
+      const hasValidColor = colorNames.some(input => input.value.trim() !== '');
+      
+      if (!hasValidColor) {
+        e.preventDefault();
+        alert('Please add at least one color.');
+        return false;
+      }
+      
+      // Check if at least one variant has stock > 0
+      const variantStocks = Array.from(document.querySelectorAll('.variant-stock-input'));
+      const hasValidStock = variantStocks.some(input => {
+        const value = parseInt(input.value) || 0;
+        return value > 0;
+      });
+      
+      if (!hasValidStock) {
+        e.preventDefault();
+        alert('Please specify stock quantity for at least one color-size combination.');
+        return false;
+      }
+      
+      return true;
+    });
+  </script>
+</body>
+</html>

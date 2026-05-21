@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>STRAVO • Login</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}?v=20250109" />
+  </head>
+  <body class="auth-theme">
+    <!-- Animated background slideshow (stylish men) -->
+    <div class="bg-slideshow" aria-hidden="true">
+      <div class="bg-slide" style="--i:0; background-image:url(&quot;{{ url_for('static', filename='images/MAN.jpg') }}&quot;);"></div>
+      <div class="bg-slide" style="--i:1; background-image:url(&quot;{{ url_for('static', filename='images/MAN1.jpg') }}&quot;);"></div>
+      <div class="bg-slide" style="--i:2; background-image:url(&quot;{{ url_for('static', filename='images/MAN2.jpg') }}&quot;);"></div>
+      <div class="bg-slide" style="--i:3; background-image:url(&quot;{{ url_for('static', filename='images/MAN3.jpg') }}&quot;);"></div>
+    </div>
+    <div class="auth-bg"></div>
+
+    <div class="auth-shell">
+      <div class="split stacked">
+        <!-- Top-centered Logo -->
+        <div class="logo-bar">
+          <div class="logo-wrap">
+            <img class="logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="STRAVO" />
+          </div>
+        </div>
+
+        <!-- Sign in Panel -->
+        <section class="panel panel-login">
+          <header>
+            <h2>Sign in</h2>
+            <p>Select your role and continue</p>
+          </header>
+
+          {% if error %}
+            <div class="alert error"><span>⚠️</span>{{ error }}</div>
+          {% endif %}
+          {% if success %}
+            <div class="alert success"><span>✅</span>{{ success }}</div>
+          {% endif %}
+
+          <!-- Role Tabs -->
+          <div class="tabs login-tabs" id="login-role-tabs">
+            <button class="tab is-active role-tab" data-tab="buyer-login" data-role="buyer">Buyer</button>
+            <button class="tab role-tab" data-tab="seller-login" data-role="seller">Seller</button>
+            <button class="tab role-tab" data-tab="rider-login" data-role="rider">Rider</button>
+          </div>
+
+          <!-- Buyer Login -->
+          <div class="tab-content is-active login-pane" id="buyer-login">
+            <form method="post" action="{{ url_for('login') }}" class="login-form">
+              <input type="hidden" name="role" value="buyer" />
+              <label class="field">
+                <span>Email</span>
+                <input name="email" type="email" placeholder="you@email.com" class="form-input" required />
+              </label>
+              <label class="field" style="position: relative;">
+                <span>Password</span>
+                <div style="position: relative;">
+                  <input name="password" type="password" placeholder="••••••••" class="form-input" required style="padding-right: 45px;" />
+                  <button type="button" class="toggle-password" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); height: 32px; width: 32px; border: 0; background: none; color: #000000; cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; transition: color 0.2s; box-shadow: none; outline: none;"><i class="bi bi-eye"></i></button>
+                </div>
+              </label>
+              <div class="form-row">
+                <label class="remember"><input type="checkbox" name="remember" />Remember me</label>
+                <a class="link" href="{{ url_for('forgot_password') }}">Forgot password?</a>
+              </div>
+              <button type="submit" class="btn primary">Sign in</button>
+            </form>
+          </div>
+
+          <!-- Seller Login -->
+          <div class="tab-content login-pane" id="seller-login">
+            <form method="post" action="{{ url_for('login') }}" class="login-form">
+              <input type="hidden" name="role" value="seller" />
+              <label class="field">
+                <span>Email</span>
+                <input name="email" type="email" placeholder="seller@email.com" class="form-input" required />
+              </label>
+              <label class="field" style="position: relative;">
+                <span>Password</span>
+                <div style="position: relative;">
+                  <input name="password" type="password" placeholder="••••••••" class="form-input" required style="padding-right: 45px;" />
+                  <button type="button" class="toggle-password" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); height: 32px; width: 32px; border: 0; background: none; color: #000000; cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; transition: color 0.2s; box-shadow: none; outline: none;"><i class="bi bi-eye"></i></button>
+                </div>
+              </label>
+              <div class="form-row">
+                <label class="remember"><input type="checkbox" name="remember" />Remember me</label>
+                <a class="link" href="{{ url_for('forgot_password') }}">Forgot password?</a>
+              </div>
+              <button type="submit" class="btn primary">Sign in</button>
+            </form>
+          </div>
+
+          <!-- Rider Login -->
+          <div class="tab-content login-pane" id="rider-login">
+            <form method="post" action="{{ url_for('login') }}" class="login-form">
+              <input type="hidden" name="role" value="rider" />
+              <label class="field">
+                <span>Email</span>
+                <input name="email" type="email" placeholder="rider@email.com" class="form-input" required />
+              </label>
+              <label class="field" style="position: relative;">
+                <span>Password</span>
+                <div style="position: relative;">
+                  <input name="password" type="password" placeholder="••••••••" class="form-input" required style="padding-right: 45px;" />
+                  <button type="button" class="toggle-password" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); height: 32px; width: 32px; border: 0; background: none; color: #000000; cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; transition: color 0.2s; box-shadow: none; outline: none;"><i class="bi bi-eye"></i></button>
+                </div>
+              </label>
+              <div class="form-row">
+                <label class="remember"><input type="checkbox" name="remember" />Remember me</label>
+                <a class="link" href="{{ url_for('forgot_password') }}">Forgot password?</a>
+              </div>
+              <button type="submit" class="btn primary">Sign in</button>
+            </form>
+          </div>
+
+          <div class="form-footer">
+            <p>Don’t have an account? <a href="{{ url_for('signup') }}" class="signup-link">Register</a></p>
+          </div>
+        </section>
+
+        
+      </div>
+    </div>
+
+    <script src="{{ url_for('js_file', filename='login.js') }}"></script>
+  </body>
+</html>

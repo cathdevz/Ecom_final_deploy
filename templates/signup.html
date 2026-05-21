@@ -1,0 +1,1545 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRAVO • Sign Up</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='signup.css') }}?v=20250102" />
+  <style>
+    /* User Type Options - Horizontal Layout */
+    .user-type-options {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 6px;
+      margin-top: 5px;
+    }
+    
+    .user-type-options label {
+      display: flex;
+      align-items: center;
+      font-size: 11px;
+      padding: 4px 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      flex: 1;
+      justify-content: center;
+    }
+    
+    .user-type-options label:hover {
+      background: rgba(255, 255, 255, 0.2);
+      border-color: rgba(255, 255, 255, 0.3);
+    }
+    
+    .user-type-options input[type="checkbox"] {
+      margin-right: 4px;
+      width: 12px;
+      height: 12px;
+      accent-color: #000;
+    }
+    
+    .user-type-options input[type="checkbox"]:checked + span {
+      font-weight: 600;
+    }
+    
+    /* Scrollable Signup Panel */
+    .panel {
+      max-height: 90vh;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+    
+    /* Hide scrollbar for Chrome, Safari and Opera */
+    .panel::-webkit-scrollbar {
+      display: none;
+    }
+    
+    /* Hide scrollbar for IE, Edge and Firefox */
+    .panel {
+      -ms-overflow-style: none;  /* IE and Edge */
+      scrollbar-width: none;  /* Firefox */
+    }
+    
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translateX(-50%) translateY(-50%);
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-width: 400px;
+      align-items: center;
+    }
+
+    .toast {
+      background: #000000;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px;
+      padding: 20px 24px;
+      color: #ffffff;
+      font-size: 14px;
+      line-height: 1.6;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      animation: scaleIn 0.3s ease-out;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
+      min-width: 320px;
+      text-align: center;
+    }
+
+    @keyframes scaleIn {
+      from {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1);
+      }
+    }
+
+    @keyframes scaleOut {
+      from {
+        opacity: 1;
+        transform: scale(1);
+      }
+      to {
+        opacity: 0;
+        transform: scale(0.9);
+      }
+    }
+
+    .toast.hide {
+      animation: scaleOut 0.3s ease-out forwards;
+    }
+
+    .toast-icon {
+      flex-shrink: 0;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 24px;
+      height: 24px;
+    }
+
+    .toast-content {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .toast-title {
+      font-weight: 600;
+      font-size: 15px;
+      letter-spacing: 0.3px;
+    }
+
+    .toast-message {
+      opacity: 0.85;
+      font-size: 13px;
+      font-weight: 400;
+    }
+
+    .toast-close {
+      flex-shrink: 0;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.5);
+      cursor: pointer;
+      font-size: 20px;
+      padding: 4px;
+      margin: 0;
+      transition: color 0.2s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 28px;
+      height: 28px;
+      line-height: 1;
+    }
+
+    .toast-close:hover {
+      color: #ffffff;
+    }
+
+    /* Toast Variants */
+    .toast.success {
+      border-color: rgba(76, 175, 80, 0.25);
+      background: rgba(27, 94, 32, 0.25);
+    }
+
+    .toast.success .toast-icon {
+      color: #66bb6a;
+    }
+
+    .toast.error {
+      border-color: rgba(244, 67, 54, 0.25);
+      background: rgba(183, 28, 28, 0.25);
+    }
+
+    .toast.error .toast-icon {
+      color: #ef5350;
+    }
+
+    .toast.warning {
+      border-color: rgba(255, 255, 255, 0.2);
+      background: #000000;
+    }
+
+    .toast.warning .toast-icon {
+      color: #ffffff;
+    }
+
+    .toast.info {
+      border-color: rgba(33, 150, 243, 0.25);
+      background: rgba(13, 71, 161, 0.25);
+    }
+
+    .toast.info .toast-icon {
+      color: #42a5f5;
+    }
+
+    /* Form Error Handling */
+    .form-field {
+      position: relative;
+    }
+
+    .form-field input,
+    .form-field select,
+    .form-field textarea {
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .form-field input:invalid:not(:placeholder-shown),
+    .form-field select:invalid:not(:placeholder-shown),
+    .form-field textarea:invalid:not(:placeholder-shown) {
+      border-color: #f44336;
+      box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.1);
+    }
+
+    .form-field input:valid:not(:placeholder-shown),
+    .form-field select:valid:not(:placeholder-shown),
+    .form-field textarea:valid:not(:placeholder-shown) {
+      border-color: #4caf50;
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+
+    .error-message {
+      display: none;
+      color: #f44336;
+      font-size: 12px;
+      margin-top: 6px;
+      padding: 6px 8px;
+      background: rgba(244, 67, 54, 0.1);
+      border-left: 3px solid #f44336;
+      border-radius: 2px;
+      animation: slideDown 0.2s ease-out;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .error-message.show {
+      display: block;
+    }
+
+    .error-message::before {
+      content: '⚠ ';
+      font-weight: 600;
+    }
+
+    .success-message {
+      display: none;
+      color: #4caf50;
+      font-size: 12px;
+      margin-top: 6px;
+      padding: 6px 8px;
+      background: rgba(76, 175, 80, 0.1);
+      border-left: 3px solid #4caf50;
+      border-radius: 2px;
+      animation: slideDown 0.2s ease-out;
+    }
+
+    .success-message.show {
+      display: block;
+    }
+
+    .success-message::before {
+      content: '✓ ';
+      font-weight: 600;
+    }
+
+    /* Form Group with Error State */
+    .form-group {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .form-group.has-error input,
+    .form-group.has-error select,
+    .form-group.has-error textarea {
+      border-color: #f44336;
+      box-shadow: 0 0 0 3px rgba(244, 67, 54, 0.1);
+    }
+
+    .form-group.has-error label {
+      color: #f44336;
+    }
+
+    .form-group.has-success input,
+    .form-group.has-success select,
+    .form-group.has-success textarea {
+      border-color: #4caf50;
+      box-shadow: 0 0 0 3px rgba(76, 175, 80, 0.1);
+    }
+
+    /* Required Field Indicator */
+    .required-indicator {
+      color: #f44336;
+      font-weight: 600;
+      margin-left: 2px;
+    }
+
+    /* Validation Feedback Icon */
+    .validation-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      display: none;
+      pointer-events: none;
+    }
+
+    .form-group.has-error .validation-icon {
+      display: block;
+      color: #f44336;
+      content: '✕';
+    }
+
+    .form-group.has-success .validation-icon {
+      display: block;
+      color: #4caf50;
+      content: '✓';
+    }
+
+    /* Password Requirements Feedback */
+    .password-requirements {
+      display: block;
+      margin-top: 6px;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.6);
+      padding: 6px 8px;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 4px;
+    }
+
+    .password-requirements.valid {
+      color: #4caf50;
+      background: rgba(76, 175, 80, 0.1);
+    }
+
+    .password-requirements.invalid {
+      color: #f44336;
+      background: rgba(244, 67, 54, 0.1);
+    }
+
+    /* File Input Error */
+    .file-input-error {
+      display: none;
+      color: #f44336;
+      font-size: 12px;
+      margin-top: 6px;
+      padding: 6px 8px;
+      background: rgba(244, 67, 54, 0.1);
+      border-left: 3px solid #f44336;
+      border-radius: 2px;
+    }
+
+    .file-input-error.show {
+      display: block;
+    }
+
+    /* Form Submission Error Banner */
+    .form-error-banner {
+      display: none;
+      background: rgba(244, 67, 54, 0.15);
+      border: 1px solid rgba(244, 67, 54, 0.3);
+      border-radius: 6px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      color: #f44336;
+      font-size: 13px;
+      animation: slideDown 0.3s ease-out;
+    }
+
+    .form-error-banner.show {
+      display: block;
+    }
+
+    .form-error-banner::before {
+      content: '⚠ ';
+      font-weight: 600;
+      margin-right: 6px;
+    }
+    
+    /* Custom Alert Modal - White and Black Theme */
+    .custom-alert-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 10000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .custom-alert-overlay.show {
+      display: flex;
+    }
+
+    .custom-alert-dialog {
+      background: #ffffff;
+      border-radius: 12px;
+      padding: 0;
+      min-width: 320px;
+      max-width: 400px;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+      overflow: hidden;
+      animation: slideIn 0.3s ease-out;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-20px) scale(0.95);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .custom-alert-body {
+      padding: 20px;
+      color: #000000;
+      font-size: 14px;
+      line-height: 1.5;
+      text-align: center;
+    }
+
+    .custom-alert-footer {
+      padding: 12px 20px;
+      border-top: 1px solid #e0e0e0;
+      display: flex;
+      justify-content: flex-end;
+      background: #f5f5f5;
+    }
+
+    .custom-alert-btn {
+      background: #000000;
+      color: #ffffff;
+      border: none;
+      padding: 8px 24px;
+      border-radius: 6px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .custom-alert-btn:hover {
+      background: #333333;
+    }
+
+    .custom-alert-btn:active {
+      background: #000000;
+    }
+
+    /* Address Selector Modal Styles */
+    .address-selector-btn {
+      width: 100%;
+      text-align: left;
+      background: rgba(60, 60, 60, 0.4);
+      cursor: pointer;
+      padding: 10px 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      font-size: 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-sizing: border-box;
+      position: relative;
+      z-index: 2;
+      pointer-events: auto;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .address-selector-btn:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      background: rgba(60, 60, 60, 0.6);
+    }
+
+    .chevron-icon {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 12px;
+      transition: transform 0.2s ease;
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 2000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(4px);
+      pointer-events: auto;
+    }
+
+    .modal-overlay[style*="display: flex"] {
+      display: flex !important;
+    }
+
+    .modal-container {
+      position: relative;
+      width: 90%;
+      max-width: 500px;
+      max-height: 75vh;
+      background: rgba(35, 35, 35, 0.6);
+      border-radius: 12px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      animation: modalIn 160ms ease-out;
+      z-index: 2001;
+      pointer-events: auto;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      overflow: hidden;
+    }
+
+    @keyframes modalIn {
+      from { transform: translateY(8px); opacity: 0; }
+      to   { transform: translateY(0); opacity: 1; }
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    #modalTitle {
+      flex: 1;
+      font-size: 16px;
+      font-weight: 600;
+      margin: 0;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .back-btn {
+      border: none;
+      background: transparent;
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.9);
+      transition: color 0.2s;
+      padding: 8px;
+      border-radius: 8px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-right: 12px;
+    }
+
+    .close-btn {
+      border: none;
+      background: transparent;
+      font-size: 28px;
+      line-height: 1;
+      cursor: pointer;
+      color: rgba(255, 255, 255, 0.9);
+      transition: color 0.2s;
+      padding: 8px;
+      border-radius: 8px;
+      width: 44px;
+      height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 12px;
+    }
+
+    .back-btn:hover, .close-btn:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.1);
+    }
+
+    .search-container {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 8px;
+      font-size: 13px;
+      background: rgba(60, 60, 60, 0.4);
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+      color: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      box-sizing: border-box;
+    }
+
+    .search-input::placeholder {
+      color: rgba(255, 255, 255, 0.5);
+    }
+
+    .search-input:focus {
+      outline: none;
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+      background: rgba(60, 60, 60, 0.6);
+    }
+
+    .modal-content {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding: 0;
+      color: rgba(255, 255, 255, 0.9);
+      scrollbar-width: thin;
+      -ms-overflow-style: auto;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+      pointer-events: auto;
+      min-height: 0;
+    }
+
+    .modal-content::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .modal-content::-webkit-scrollbar-track {
+      background: transparent;
+    }
+
+    .modal-content::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 3px;
+    }
+
+    .modal-content::-webkit-scrollbar-thumb:hover {
+      background: rgba(255, 255, 255, 0.3);
+    }
+
+    .breadcrumb {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.8);
+      padding: 8px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(60, 60, 60, 0.2);
+    }
+
+    .breadcrumb-item {
+      cursor: pointer;
+      padding: 4px 10px;
+      border-radius: 16px;
+      transition: background 0.2s;
+      user-select: none;
+      font-size: 11px;
+      font-weight: 500;
+      background: rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.8);
+    }
+
+    .breadcrumb-item:hover:not([style*="opacity: 0.5"]) {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .breadcrumb-item.active {
+      font-weight: 600;
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.25);
+    }
+
+    .selected-section {
+      display: none;
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(60, 60, 60, 0.2);
+      position: relative;
+      z-index: 1;
+    }
+
+    .selected-section .section-title {
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 12px;
+      text-transform: none;
+      letter-spacing: 0;
+      border: none;
+      padding: 0;
+      text-shadow: none;
+    }
+
+    #selectedItems {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .selected-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .selected-item .radio-icon {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      position: relative;
+    }
+
+    .selected-item .radio-icon::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 6px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 50%;
+    }
+
+    .reset-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      padding: 0;
+      text-decoration: underline;
+      transition: color 0.2s ease;
+    }
+
+    .reset-btn:hover {
+      color: rgba(255, 255, 255, 1);
+    }
+
+    #locationList {
+      padding: 0;
+      pointer-events: auto;
+    }
+
+    .location-item {
+      display: flex;
+      align-items: center;
+      padding: 12px 16px;
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      position: relative;
+      color: rgba(255, 255, 255, 0.8);
+      pointer-events: auto;
+      user-select: none;
+    }
+
+    .location-item:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 1);
+    }
+
+    .location-item:active {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .location-item:last-child {
+      border-bottom: none;
+    }
+
+    .location-item .location-prefix {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-right: 8px;
+      min-width: 18px;
+      display: inline-block;
+      text-align: center;
+    }
+
+    .location-item .location-name {
+      flex: 1;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      white-space: normal;
+      word-break: break-word;
+      line-height: 1.3;
+    }
+
+    .location-item.selected {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .location-item.selected .location-name {
+      color: rgba(255, 255, 255, 1);
+      font-weight: 600;
+    }
+
+    .location-item .check-icon {
+      color: rgba(255, 255, 255, 0.9);
+      font-size: 16px;
+      margin-left: 8px;
+    }
+
+    .location-details {
+      flex: 1;
+    }
+
+    .location-path {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 2px;
+    }
+
+    .no-results {
+      padding: 40px 20px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 14px;
+    }
+
+    .modal-footer {
+      position: sticky;
+      bottom: 0;
+      padding: 12px 16px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(35, 35, 35, 0.8);
+      z-index: 10;
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.3);
+      pointer-events: auto;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+    }
+
+    .confirm-btn {
+      width: 100%;
+      background: rgba(60, 60, 60, 0.5);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      padding: 10px 14px;
+      border-radius: 6px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+      pointer-events: auto;
+      box-sizing: border-box;
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    .confirm-btn:hover:not(:disabled) {
+      background: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.5);
+      box-shadow: 0 0 20px rgba(255, 255, 255, 0.2);
+    }
+
+    .confirm-btn:disabled {
+      background: rgba(100, 100, 100, 0.3);
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    /* Required field indicator */
+    .required {
+      color: #f44336;
+      font-weight: 600;
+      margin-left: 2px;
+    }
+
+    /* Responsive styles for modal */
+    @media (max-width: 768px) {
+      .modal-container {
+        width: 95%;
+        max-width: 400px;
+        max-height: 80vh;
+        margin: 5vh auto;
+      }
+      
+      .modal-header {
+        padding: 10px 12px;
+      }
+      
+      .search-container {
+        padding: 10px 12px;
+      }
+      
+      .breadcrumb {
+        padding: 6px 12px;
+        font-size: 10px;
+      }
+      
+      .breadcrumb-item {
+        padding: 3px 8px;
+        font-size: 10px;
+      }
+      
+      .location-item {
+        padding: 10px 12px;
+      }
+      
+      .location-item .location-prefix {
+        font-size: 10px;
+        min-width: 16px;
+        margin-right: 6px;
+      }
+      
+      .location-item .location-name {
+        font-size: 11px;
+        line-height: 1.2;
+      }
+      
+      .modal-footer {
+        padding: 10px 12px;
+      }
+      
+      .confirm-btn {
+        padding: 8px 12px;
+        font-size: 12px;
+      }
+    }
+  </style>
+</head>
+<body class="auth-theme">
+  <!-- Animated background slideshow (stylish men) -->
+  <div class="bg-slideshow" aria-hidden="true">
+    <div class="bg-slide" style="--i:0; background-image:url(&quot;{{ url_for('static', filename='images/MAN.jpg') }}&quot;);"></div>
+    <div class="bg-slide" style="--i:1; background-image:url(&quot;{{ url_for('static', filename='images/MAN1.jpg') }}&quot;);"></div>
+    <div class="bg-slide" style="--i:2; background-image:url(&quot;{{ url_for('static', filename='images/MAN2.jpg') }}&quot;);"></div>
+    <div class="bg-slide" style="--i:3; background-image:url(&quot;{{ url_for('static', filename='images/MAN3.jpg') }}&quot;);"></div>
+  </div>
+  <div class="auth-bg"></div>
+
+  <div class="split stacked">
+
+    <!-- Top-centered Logo -->
+    <div class="logo-bar">
+      <div class="logo-wrap">
+        <img class="logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="STRAVO" />
+      </div>
+    </div>
+
+    <!-- Create Account Panel -->
+    <div class="panel">
+      <h2>Create Account</h2>
+      <p class="muted">Switch tabs to change forms by role</p>
+
+      <!-- Tabs -->
+      <div class="tabs">
+        <button class="tab is-active" data-tab="buyer">Buyer</button>
+        <button class="tab" data-tab="seller">Seller</button>
+        <button class="tab" data-tab="rider">Rider</button>
+      </div>
+
+      <!-- Buyer Form -->
+      <div class="tab-content is-active" id="buyer">
+        <form method="post" action="{{ url_for('signup') }}" class="signup-form">
+          <input type="hidden" name="role" value="buyer" />
+          <div class="form-grid row-3 ">
+            <div class="form-group">
+              <label>First Name</label>
+              <input name="first_name" value="{{ request.form.first_name or first_name or '' }}" required />
+            </div>
+            <div class="form-group" style="max-width: 700px;">
+              <label>MI</label>
+              <input name="middle_initial" maxlength="1" style="width: 100%; text-align: center;" value="{{ request.form.middle_initial or middle_initial or '' }}" />
+            </div>
+            <div class="form-group">
+              <label>Last Name</label>
+              <input name="last_name" value="{{ request.form.last_name or last_name or '' }}" required />
+            </div>
+            <!-- Phone + Email in one row -->
+            <div class="form-grid row-2 full">
+              <div class="form-group">
+                <label>Phone Number</label>
+                <input name="phone" placeholder="09xx xxx xxxx" value="{{ request.form.phone or phone or '' }}" required />
+              </div>
+              <div class="form-group">
+                <label>Email</label>
+                <input type="email" name="email" pattern="[a-zA-Z0-9._%+-]+@gmail\.com$" title="Please enter a valid Gmail address (e.g., example@gmail.com)" value="{{ request.form.email or email or '' }}" required />
+              </div>
+            </div>
+            <div class="form-grid row-2 full">
+              <div class="form-group" style="position: relative;">
+                <label>Password</label>
+                <div style="position: relative;">
+                  <input type="password" name="password" id="buyer-password" required style="padding-right: 45px;" />
+                  <button type="button" class="toggle-password" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); height: 32px; width: 32px; border: 0; background: none; color: #000000; cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; transition: color 0.2s; box-shadow: none; outline: none;"><i class="bi bi-eye"></i></button>
+                </div>
+                <small class="password-requirements" style="display: block; margin-top: 4px; font-size: 11px; color: rgba(255, 255, 255, 0.6);">
+                  Must be at least 8 characters with letters and numbers
+                </small>
+              </div>
+              <div class="form-group" style="position: relative;">
+                <label>Confirm Password</label>
+                <div style="position: relative;">
+                  <input type="password" name="confirm_password" id="buyer-confirm-password" required style="padding-right: 45px;" />
+                  <button type="button" class="toggle-password" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); height: 32px; width: 32px; border: 0; background: none; color: #000000; cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; transition: color 0.2s; box-shadow: none; outline: none;"><i class="bi bi-eye"></i></button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <button type="submit">Create Buyer Account</button>
+        </form>
+      </div>
+
+      <!-- Seller Form -->
+      <div class="tab-content" id="seller">
+        <form method="post" action="{{ url_for('signup') }}" class="signup-form" enctype="multipart/form-data">
+          <input type="hidden" name="role" value="seller" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Business Owner Name</label><input name="owner_name" required />
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label><input name="phone" placeholder="09xx xxx xxxx" required />
+            </div>
+            <div class="form-group">
+              <label>Email</label><input type="email" name="email" pattern="[a-zA-Z0-9._%+-]+@gmail\.com$" title="Please enter a valid Gmail address (e.g., example@gmail.com)" required />
+            </div>
+            <div class="form-group">
+              <label>Business / Store Name</label><input name="store_name" required />
+            </div>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>User Type (Select up to 3)</label>
+              <div class="user-type-options">
+                <label><input type="checkbox" name="user_type" value="women" onchange="handleUserTypeChange(this)"> Women Owned</label>
+                <label><input type="checkbox" name="user_type" value="men" onchange="handleUserTypeChange(this)"> Men Owned</label>
+                <label><input type="checkbox" name="user_type" value="youth" onchange="handleUserTypeChange(this)"> Youth Owned</label>
+                <label><input type="checkbox" name="user_type" value="pwd" onchange="handleUserTypeChange(this)"> PWD Owned</label>
+                <label><input type="checkbox" name="user_type" value="small_business" onchange="handleUserTypeChange(this)"> Small Business</label>
+              </div>
+            </div>
+            <div class="form-grid row-2 full">
+              <div class="form-group">
+                <label>Upload Valid ID</label>
+                <input type="file" name="valid_id" id="valid_id" accept="image/*" />
+                <div id="valid_id_filename" style="margin-top: 4px; font-size: 12px; color: rgba(255, 255, 255, 0.6); display: none;"></div>
+              </div>
+              <div class="form-group">
+                <label>Upload Business Permit / Registration ID <span style="color: rgba(255, 255, 255, 0.8);">*</span></label>
+                <input type="file" name="business_permit" id="business_permit" accept="image/*" required />
+                <div id="business_permit_filename" style="margin-top: 4px; font-size: 12px; color: rgba(255, 255, 255, 0.6); display: none;"></div>
+              </div>
+            </div>
+            <!-- Address Fields -->
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>ADDRESS</label>
+              <div class="form-group" style="grid-column: 1 / -1;">
+                <label>Address <span class="required">*</span></label>
+                <button type="button" id="addressSelector" class="address-selector-btn">
+                  <span id="selectedAddress">Select Region, Province, City, Barangay</span>
+                  <i class="chevron-icon">▼</i>
+                </button>
+                <input type="hidden" id="address_full" name="address" />
+              </div>
+              <div class="form-grid row-2 full">
+                <div class="form-group">
+                  <label>Street</label>
+                  <input type="text" name="street" id="seller-street" placeholder="Enter street address" />
+                </div>
+                <div class="form-group">
+                  <label>Postal Code</label>
+                  <input type="text" name="postal_code" id="seller-postal-code" placeholder="Enter postal code" pattern="[0-9]{4}" title="Postal code must be 4 digits" maxlength="4" />
+                </div>
+              </div>
+            </div>
+            <div class="form-group" style="position: relative;">
+              <label>Password</label>
+              <div style="position: relative;">
+                <input type="password" name="password" id="seller-password" required style="padding-right: 45px;" />
+                <button type="button" class="toggle-password" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); height: 32px; width: 32px; border: 0; background: none; color: #000000; cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; transition: color 0.2s; box-shadow: none; outline: none;"><i class="bi bi-eye"></i></button>
+              </div>
+              <small class="password-requirements" style="display: block; margin-top: 4px; font-size: 11px; color: rgba(255, 255, 255, 0.6);">
+                Must be at least 8 characters with letters and numbers
+              </small>
+            </div>
+            <div class="form-group" style="position: relative;">
+              <label>Confirm Password</label>
+              <div style="position: relative;">
+                <input type="password" name="confirm_password" id="seller-confirm-password" required style="padding-right: 45px;" />
+                <button type="button" class="toggle-password" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); height: 32px; width: 32px; border: 0; background: none; color: #000000; cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; transition: color 0.2s; box-shadow: none; outline: none;"><i class="bi bi-eye"></i></button>
+              </div>
+            </div>
+          </div>
+          <button type="submit">Create Seller Account</button>
+        </form>
+      </div>
+
+      <!-- Rider Form -->
+      <div class="tab-content" id="rider">
+        <form method="post" action="{{ url_for('signup') }}" class="signup-form" enctype="multipart/form-data">
+          <input type="hidden" name="role" value="rider" />
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Full Name</label><input name="full_name" required />
+            </div>
+            <div class="form-group">
+              <label>Phone Number</label><input name="phone" placeholder="09xx xxx xxxx" required />
+            </div>
+            <div class="form-group">
+              <label>Email</label><input type="email" name="email" pattern="[a-zA-Z0-9._%+-]+@gmail\.com$" title="Please enter a valid Gmail address (e.g., example@gmail.com)" required />
+            </div>
+            <div class="form-group">
+              <label>Plate Number</label><input name="plate_number" pattern=".{6,7}" title="Plate number must be 6 or 7 characters" maxlength="7" />
+            </div>
+          </div>
+          <div class="form-grid row-3">
+            <div class="form-group" style="flex: 1;">
+              <label>Upload Driver's License</label>
+              <input type="file" name="drivers_license_image" id="drivers_license_image" accept="image/*" required style="width: 100%;" />
+              <div id="drivers_license_filename" style="margin-top: 4px; font-size: 12px; color: rgba(255, 255, 255, 0.6); display: none;"></div>
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label>Upload ORCR</label>
+              <input type="file" name="orcr_image" id="orcr_image" accept="image/*" required style="width: 100%;" />
+              <div id="orcr_filename" style="margin-top: 4px; font-size: 12px; color: rgba(255, 255, 255, 0.6); display: none;"></div>
+            </div>
+            <div class="form-group">
+              <label>Vehicle Type</label>
+              <select name="vehicle_type" required>
+                <option value="motorcycle">Motorcycle</option>
+                <option value="bicycle">Bicycle</option>
+                <option value="car">Car</option>
+              </select>
+            </div>
+          </div>
+          <!-- Address Fields -->
+          <div class="form-group" style="grid-column: 1 / -1;">
+            <label>ADDRESS</label>
+            <div class="form-group" style="grid-column: 1 / -1;">
+              <label>Address <span class="required">*</span></label>
+              <button type="button" id="addressSelector" class="address-selector-btn">
+                <span id="selectedAddress">Select Region, Province, City, Barangay</span>
+                <i class="chevron-icon">▼</i>
+              </button>
+              <input type="hidden" id="address_full" name="address" />
+            </div>
+            <div class="form-grid row-2 full">
+              <div class="form-group">
+                <label>Street</label>
+                <input type="text" name="street" id="rider-street" placeholder="Enter street address" />
+              </div>
+              <div class="form-group">
+                <label>Postal Code</label>
+                <input type="text" name="postal_code" id="rider-postal-code" placeholder="Enter postal code" pattern="[0-9]{4}" title="Postal code must be 4 digits" maxlength="4" />
+              </div>
+            </div>
+          </div>
+          <div class="form-grid row-2 full">
+            <div class="form-group" style="position: relative;">
+              <label>Password</label>
+              <div style="position: relative;">
+                <input type="password" name="password" id="rider-password" required style="padding-right: 45px;" />
+                <button type="button" class="toggle-password" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); height: 32px; width: 32px; border: 0; background: none; color: #000000; cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; transition: color 0.2s; box-shadow: none; outline: none;"><i class="bi bi-eye"></i></button>
+              </div>
+              <small class="password-requirements" style="display: block; margin-top: 4px; font-size: 11px; color: rgba(255, 255, 255, 0.6);">
+                Must be at least 8 characters with letters and numbers
+              </small>
+            </div>
+            <div class="form-group" style="position: relative;">
+              <label>Confirm Password</label>
+              <div style="position: relative;">
+                <input type="password" name="confirm_password" id="rider-confirm-password" required style="padding-right: 45px;" />
+                <button type="button" class="toggle-password" aria-label="Show password" style="position: absolute; right: 10px; top: 50%; transform: translateY(-50%); height: 32px; width: 32px; border: 0; background: none; color: #000000; cursor: pointer; display: grid; place-items: center; font-size: 18px; line-height: 1; transition: color 0.2s; box-shadow: none; outline: none;"><i class="bi bi-eye"></i></button>
+              </div>
+            </div>
+          </div>
+          <button type="submit">Create Rider Account</button>
+        </form>
+      </div>
+
+      <!-- Address Selection Modal -->
+      <div id="addressModal" class="modal-overlay" style="display: none;">
+        <div class="modal-container">
+          <div class="modal-header">
+            <button class="back-btn" id="modalBack">←</button>
+            <h3 id="modalTitle">Select Address</h3>
+           
+            <button class="close-btn" id="modalClose">×</button>
+          </div>
+          
+          <div class="search-container">
+            <input type="text" id="locationSearch" class="search-input" placeholder="Search City, District, Barangay">
+          </div>
+          
+          <div class="modal-content">
+            <!-- Selected Items Display -->
+            <div class="selected-section" id="selectedSection" style="display: none;">
+              <div class="section-title">Selected</div>
+              <div class="selected-items" id="selectedItems"></div>
+              <button class="reset-btn" id="resetSelection">Reset</button>
+            </div>
+            
+            <!-- Breadcrumb -->
+            <div class="breadcrumb" id="breadcrumb">
+              <span class="breadcrumb-item active" data-level="region">Region</span>
+            </div>
+            
+            <!-- Location List -->
+            <div class="location-list" id="locationList">
+              <!-- Items will be populated here -->
+            </div>
+            
+            <!-- Confirm Button -->
+            <div class="modal-footer" id="modalFooter" style="display: none;">
+              <button class="confirm-btn" id="confirmSelection">Confirm Selection</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer">
+        Already have an account? <a href="{{ url_for('login') }}" class="login-link">Log in</a>
+      </div>
+    </div>
+
+    <!-- Error Alert Dialog -->
+    <div id="errorAlert" class="custom-alert-overlay">
+      <div class="custom-alert-dialog">
+        <div class="custom-alert-body">
+          <strong style="color: #d32f2f; font-size: 16px;">⚠️ Error</strong>
+          <p id="errorMessage" style="margin-top: 12px; color: #333;"></p>
+        </div>
+        <div class="custom-alert-footer">
+          <button class="custom-alert-btn" onclick="closeErrorAlert()">OK</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+  </div>
+
+  <script src="{{ url_for('js_file', filename='signup.js') }}"></script>
+  <script src="{{ url_for('js_file', filename='address_logic.js') }}"></script>
+  <script>
+    // Add event listener for the second back button
+    document.addEventListener('DOMContentLoaded', function() {
+      const modalBackRight = document.getElementById('modalBackRight');
+      if (modalBackRight) {
+        modalBackRight.addEventListener('click', function() {
+          // Find the address selector instance and call goBack
+          if (window.addressSelectorInstance) {
+            window.addressSelectorInstance.goBack();
+          }
+        });
+      }
+    });
+  </script>
+  {% if error %}
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      showErrorAlert("{{ error }}");
+    });
+  </script>
+  {% endif %}
+  <script>
+    // Toast Notification System
+    function showToast(message, type = 'info', title = '', duration = 4000) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      toast.className = `toast ${type}`;
+      
+      const icons = {
+        success: '✓',
+        error: '✕',
+        warning: '⚠',
+        info: 'ℹ'
+      };
+      
+      const titles = {
+        success: title || 'Success',
+        error: title || 'Error',
+        warning: title || 'Warning',
+        info: title || 'Info'
+      };
+      
+      toast.innerHTML = `
+        <div class="toast-icon">${icons[type] || icons.info}</div>
+        <div class="toast-content">
+          <div class="toast-title">${titles[type]}</div>
+          <div class="toast-message">${message}</div>
+        </div>
+        <button class="toast-close" onclick="this.parentElement.classList.add('hide'); setTimeout(() => this.parentElement.remove(), 300);">×</button>
+      `;
+      
+      container.appendChild(toast);
+      
+      if (duration > 0) {
+        setTimeout(() => {
+          toast.classList.add('hide');
+          setTimeout(() => toast.remove(), 300);
+        }, duration);
+      }
+    }
+
+    // Form Validation and Error Handling
+    function validateField(field) {
+      const formGroup = field.closest('.form-group') || field.parentElement;
+      let isValid = true;
+      let errorMsg = '';
+
+      // Check validity
+      if (!field.checkValidity()) {
+        isValid = false;
+        if (field.type === 'email') {
+          errorMsg = 'Please enter a valid Gmail address (example@gmail.com)';
+        } else if (field.type === 'password') {
+          errorMsg = 'Password must be at least 8 characters with letters and numbers';
+        } else if (field.required && !field.value.trim()) {
+          errorMsg = 'This field is required';
+        } else {
+          errorMsg = field.validationMessage || 'Invalid input';
+        }
+      }
+
+      // Update UI
+      if (isValid) {
+        formGroup.classList.remove('has-error');
+        formGroup.classList.add('has-success');
+        const errorEl = formGroup.querySelector('.error-message');
+        if (errorEl) errorEl.classList.remove('show');
+      } else {
+        formGroup.classList.remove('has-success');
+        formGroup.classList.add('has-error');
+        let errorEl = formGroup.querySelector('.error-message');
+        if (!errorEl) {
+          errorEl = document.createElement('div');
+          errorEl.className = 'error-message';
+          field.parentElement.appendChild(errorEl);
+        }
+        errorEl.textContent = errorMsg;
+        errorEl.classList.add('show');
+      }
+
+      return isValid;
+    }
+
+    function validateForm(form) {
+      const fields = form.querySelectorAll('input[required], select[required], textarea[required]');
+      let isValid = true;
+
+      fields.forEach(field => {
+        if (!validateField(field)) {
+          isValid = false;
+        }
+      });
+
+      return isValid;
+    }
+
+    function showFormError(message) {
+      const form = document.querySelector('.signup-form');
+      let banner = form.querySelector('.form-error-banner');
+      if (!banner) {
+        banner = document.createElement('div');
+        banner.className = 'form-error-banner';
+        form.insertBefore(banner, form.firstChild);
+      }
+      banner.textContent = message;
+      banner.classList.add('show');
+    }
+
+    function clearFormErrors() {
+      const form = document.querySelector('.signup-form');
+      const banner = form.querySelector('.form-error-banner');
+      if (banner) banner.classList.remove('show');
+    }
+
+    // Password Strength Indicator
+    function validatePassword(passwordField) {
+      const password = passwordField.value;
+      const requirements = passwordField.parentElement.querySelector('.password-requirements');
+      
+      if (!requirements) return;
+
+      const hasLetters = /[a-zA-Z]/.test(password);
+      const hasNumbers = /[0-9]/.test(password);
+      const isLongEnough = password.length >= 8;
+
+      if (isLongEnough && hasLetters && hasNumbers) {
+        requirements.classList.add('valid');
+        requirements.classList.remove('invalid');
+      } else {
+        requirements.classList.add('invalid');
+        requirements.classList.remove('valid');
+      }
+    }
+
+    // Initialize form validation
+    document.addEventListener('DOMContentLoaded', function() {
+      const forms = document.querySelectorAll('.signup-form');
+      
+      forms.forEach(form => {
+        // Real-time validation
+        const inputs = form.querySelectorAll('input, select, textarea');
+        inputs.forEach(input => {
+          input.addEventListener('blur', function() {
+            validateField(this);
+          });
+
+          input.addEventListener('input', function() {
+            if (this.type === 'password') {
+              validatePassword(this);
+            }
+          });
+        });
+
+        // Form submission
+        form.addEventListener('submit', function(e) {
+          clearFormErrors();
+          if (!validateForm(this)) {
+            e.preventDefault();
+            showFormError('Please fix the errors above before submitting');
+            showToast('Please check all required fields', 'error', 'Validation Error');
+          }
+        });
+      });
+    });
+
+    // Show error alert if error message exists
+    document.addEventListener('DOMContentLoaded', function() {
+      const errorParam = new URLSearchParams(window.location.search).get('error');
+    });
+
+    function showErrorAlert(message) {
+      const errorAlert = document.getElementById('errorAlert');
+      const errorMessage = document.getElementById('errorMessage');
+      errorMessage.textContent = message;
+      errorAlert.classList.add('show');
+    }
+
+    function closeErrorAlert() {
+      const errorAlert = document.getElementById('errorAlert');
+      errorAlert.classList.remove('show');
+      // Clear the error from URL
+      window.history.replaceState({}, document.title, window.location.pathname);
+    }
+
+    // Close alert when clicking outside
+    document.getElementById('errorAlert').addEventListener('click', function(e) {
+      if (e.target === this) {
+        closeErrorAlert();
+      }
+    });
+
+    // Close alert on Escape key
+    document.addEventListener('keydown', function(e) {
+      if (e.key === 'Escape') {
+        closeErrorAlert();
+      }
+    });
+
+    // Set correct active tab based on role when there's an error
+    document.addEventListener('DOMContentLoaded', function() {
+      // Check if there's an error message to determine if we need to switch tabs
+      const errorAlert = document.getElementById('errorAlert');
+      const errorMessage = document.getElementById('errorMessage');
+      
+      if (errorAlert && errorMessage && errorMessage.textContent.trim()) {
+        // Try to detect role from form data or URL
+        let role = 'buyer'; // default
+        
+        // Check URL parameters for role
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlRole = urlParams.get('role');
+        if (urlRole && ['buyer', 'seller', 'rider'].includes(urlRole)) {
+          role = urlRole;
+        }
+        
+        // Check form hidden inputs for role
+        const roleInput = document.querySelector('input[name="role"][value]');
+        if (roleInput && ['buyer', 'seller', 'rider'].includes(roleInput.value)) {
+          role = roleInput.value;
+        }
+        
+        // Switch to the detected role tab
+        const tabs = document.querySelectorAll('.tab');
+        const panes = document.querySelectorAll('.tab-content');
+        
+        // Remove active class from all tabs and panes
+        tabs.forEach(t => t.classList.remove('is-active'));
+        panes.forEach(p => p.classList.remove('is-active'));
+        
+        // Add active class to the correct tab and pane
+        const targetTab = document.querySelector(`[data-tab="${role}"]`);
+        const targetPane = document.getElementById(role);
+        
+        if (targetTab) targetTab.classList.add('is-active');
+        if (targetPane) targetPane.classList.add('is-active');
+      }
+    });
+  </script>
+</body>
+</html>

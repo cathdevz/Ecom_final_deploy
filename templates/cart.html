@@ -1,0 +1,315 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Cart - stravo</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='cart.css') }}?v=999">
+    <link rel="stylesheet" href="{{ url_for('static', filename='message_buyer.css') }}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="header-container">
+            <div class="header-left d-flex align-items-center gap-2">
+                <button id="backBtn" class="back-btn-cart" aria-label="Go Back" title="Go Back">
+                    ‹
+                </button>
+                <nav class="breadcrumb">
+                    <a href="{{ url_for('home_page') }}">HOME</a>
+                </nav>
+            </div>
+                <div class="header-center">
+                    <div class="logo">
+                        <h1>STRAVO</h1>
+                    </div>
+                </div>
+            <div class="header-right">
+                <div class="header-icons">
+                    <button class="icon-badge chat-trigger" aria-label="Chat Support" title="Chat with us">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+                        </svg>
+                        <span id="message-count" class="badge" style="display: none; position: absolute; top: -4px; right: -4px; width: 24px; height: 24px; background-color: rgba(239, 68, 68, 0.8); color: #ffffff; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; border: 2px solid rgba(10, 10, 15, 0.95);">0</span>
+                    </button>
+                    <a href="{{ url_for('wishlist') }}" class="icon-badge" aria-label="Wishlist" title="View Wishlist" style="color: black; font-size: 1.25rem; text-decoration: none;">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px;">
+                            <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                        </svg>
+                    </a>
+                    <a href="{{ url_for('ongoing_orders') }}" aria-label="Account" style="color: black; font-size: 1.25rem; text-decoration: none;">
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+  <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm8 8a8 8 0 0 0-16 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+</svg>
+                    </a>
+                </div>
+            </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="cart-layout">
+                <!-- Cart Items Section -->
+                <div class="cart-items">
+                    <div class="cart-header-new">
+                        <div class="cart-title-section">
+                            <input type="checkbox" id="select-all" class="select-all-checkbox">
+                            <h2>Shopping Cart</h2>
+                            <span class="selected-count">(0 selected)</span>
+                            <button id="delete-selected-btn" class="delete-selected-btn" style="display: none;">Delete Selected</button>
+                        </div>
+                    </div>
+
+                    <div class="cart-table">
+                        {% if items_by_seller and items_by_seller|length > 0 %}
+                          {% for seller_id, seller_items in items_by_seller.items() %}
+                          <div class="seller-group">
+                            <div class="seller-header">
+                              <h3>{{ seller_items[0].seller_name }}</h3>
+                            </div>
+                            <div class="table-header">
+                              <div class="col-select"></div>
+                              <div class="col-product">PRODUCT DETAILS</div>
+                              <div class="col-quantity">QUANTITY</div>
+                              <div class="col-price">PRICE</div>
+                            </div>
+                            {% for it in seller_items %}
+                            {% set _color = it.selected_color or '' %}
+                            {% set _size = it.selected_size or '' %}
+                            {% set _key = it.product_id ~ ':' ~ _color ~ ':' ~ _size %}
+                            <div class="cart-row" data-item-id="{{ it.product_id }}" data-color="{{ _color }}" data-size="{{ _size }}" data-item-key="{{ _key }}">
+                              <div class="col-select">
+                                <input type="checkbox" class="item-select" data-item-id="{{ it.product_id }}" data-color="{{ _color }}" data-size="{{ _size }}" data-item-key="{{ _key }}">
+                              </div>
+                              <div class="col-product">
+                                <div class="product-info">
+                                  {% set img = it.image_url if it.image_url else 'https://via.placeholder.com/100' %}
+                                  <img src="{{ img }}" alt="{{ it.product_name }}">
+                                  <div class="product-details">
+                                    <h3>{{ it.product_name }}</h3>
+                                    <div class="product-variants" style="font-size: 0.85rem; color: #555; margin-top: 4px;">
+                                      <span>Variations:</span>
+                                      <span class="variant-display" data-item-key="{{ _key }}">
+                                        {% if it.selected_color %}{{ it.selected_color }}{% endif %}{% if it.selected_color and it.selected_size %} / {% endif %}{% if it.selected_size %}{{ it.selected_size }}{% endif %}
+                                        {% if not it.selected_color and not it.selected_size %}None{% endif %}
+                                      </span>
+                                      <button type="button" class="btn btn-link p-0 ms-2 variant-edit-btn" data-item-key="{{ _key }}">Change</button>
+                                    </div>
+                                    <div class="variant-editor" data-item-key="{{ _key }}" style="display:none; margin-top:6px;">
+                                      <div class="mb-2">
+                                        <div class="mb-1" style="font-size: 0.8rem; color:#666;">Color:</div>
+                                        <div class="variant-color-options d-flex flex-wrap gap-2" data-item-key="{{ _key }}"></div>
+                                      </div>
+                                      <div class="mb-2">
+                                        <div class="mb-1" style="font-size: 0.8rem; color:#666;">Size:</div>
+                                        <div class="variant-size-options d-flex flex-wrap gap-2" data-item-key="{{ _key }}"></div>
+                                      </div>
+                                      <div class="d-flex gap-2 align-items-center">
+                                        <button class="btn btn-sm btn-primary variant-save-btn" data-item-key="{{ _key }}">Confirm</button>
+                                        <button class="btn btn-sm btn-outline-secondary variant-cancel-btn" data-item-key="{{ _key }}">Cancel</button>
+                                      </div>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                              <div class="col-quantity">
+                                <div class="quantity-controls-new">
+                                  <button class="qty-btn minus">−</button>
+                                  <input type="number" value="{{ it.qty }}" min="1" class="quantity-input">
+                                  <button class="qty-btn plus">+</button>
+                                </div>
+                              </div>
+                              <div class="col-price d-flex align-items-center gap-2">
+                                <span>₱{{ '%.2f'|format(it.price) }}</span>
+                                <form method="post" action="{{ url_for('cart_remove') }}" class="m-0 p-0 delete-form">
+                                  <input type="hidden" name="product_id" value="{{ it.product_id }}" />
+                                  <input type="hidden" name="color" value="{{ _color }}" />
+                                  <input type="hidden" name="size" value="{{ _size }}" />
+                                  <button type="submit" class="delete-row trash-button" data-product-id="{{ it.product_id }}" data-color="{{ _color }}" data-size="{{ _size }}" data-item-key="{{ _key }}" title="Remove">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 69 14" class="svgIcon bin-top" aria-hidden="true">
+                                      <g clip-path="url(#clip0_top)">
+                                        <path fill="currentColor" d="M20.8232 2.62734L19.9948 4.21304C19.8224 4.54309 19.4808 4.75 19.1085 4.75H4.92857C2.20246 4.75 0 6.87266 0 9.5C0 12.1273 2.20246 14.25 4.92857 14.25H64.0714C66.7975 14.25 69 12.1273 69 9.5C69 6.87266 66.7975 4.75 64.0714 4.75H49.8915C49.5192 4.75 49.1776 4.54309 49.0052 4.21305L48.1768 2.62734C47.3451 1.00938 45.6355 0 43.7719 0H25.2281C23.3645 0 21.6549 1.00938 20.8232 2.62734Z"/>
+                                      </g>
+                                      <defs>
+                                        <clipPath id="clip0_top">
+                                          <rect width="69" height="14" fill="white"></rect>
+                                        </clipPath>
+                                      </defs>
+                                    </svg>
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 69 57" class="svgIcon bin-bottom" aria-hidden="true">
+                                      <g clip-path="url(#clip0_bottom)">
+                                        <path fill="currentColor" d="M20.8232 -16.3727L19.9948 -14.787C19.8224 -14.4569 19.4808 -14.25 19.1085 -14.25H4.92857C2.20246 -14.25 0 -12.1273 0 -9.5C0 -6.8727 2.20246 -4.75 4.92857 -4.75H64.0714C66.7975 -4.75 69 -6.8727 69 -9.5C69 -12.1273 66.7975 -14.25 64.0714 -14.25H49.8915C49.5192 -14.25 49.1776 -14.4569 49.0052 -14.787L48.1768 -16.3727C47.3451 -17.9906 45.6355 -19 43.7719 -19H25.2281C23.3645 -19 21.6549 -17.9906 20.8232 -16.3727ZM64.0023 1.0648C64.0397 0.4882 63.5822 0 63.0044 0H5.99556C5.4178 0 4.96025 0.4882 4.99766 1.0648L8.19375 50.3203C8.44018 54.0758 11.6746 57 15.5712 57H53.4288C57.3254 57 60.5598 54.0758 60.8062 50.3203L64.0023 1.0648Z"/>
+                                      </g>
+                                      <defs>
+                                        <clipPath id="clip0_bottom">
+                                          <rect width="69" height="57" fill="white"></rect>
+                                        </clipPath>
+                                      </defs>
+                                    </svg>
+                                  </button>
+                                </form>
+                              </div>
+                            </div>
+                            {% endfor %}
+                          </div>
+                          {% endfor %}
+                        {% else %}
+                        <div class="empty-cart-message">
+                            <div class="empty-cart-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="9" cy="21" r="1"></circle>
+                                    <circle cx="20" cy="21" r="1"></circle>
+                                    <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+                                </svg>
+                            </div>
+                            <h2 class="empty-cart-title">Your cart is empty</h2>
+                            <p class="empty-cart-subtitle">Looks like you haven't added any items to your cart yet.</p>
+                            <a href="{{ url_for('home_page') }}" class="continue-shopping-btn">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <line x1="19" y1="12" x2="5" y2="12"></line>
+                                    <polyline points="12 19 5 12 12 5"></polyline>
+                                </svg>
+                                <span>Continue Shopping</span>
+                            </a>
+                        </div>
+                        {% endif %}
+                    </div>
+
+                    
+                </div>
+
+                <!-- Order Summary Section -->
+                <div class="order-summary">
+                    <h3>Summary</h3>
+                    
+                    <div class="summary-line">
+                        <span>Subtotal</span>
+                        <span>₱{{ '%.2f'|format(subtotal) }}</span>
+                    </div>
+                    
+                    <div class="total-section">
+                        <div class="total-cost">
+                            <span>Total</span>
+                            <span>₱{{ '%.2f'|format(total) }}</span>
+                        </div>
+                        <button class="checkout-btn">Check Out</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recently Viewed Section -->
+            <section class="recently-viewed">
+                <h3>You might also like</h3>
+                <div class="product-grid">
+                    {% if recommended_products %}
+                        {% for p in recommended_products %}
+                        <a href="{{ url_for('product_detail', product_id=p.product_id) }}" class="product-card">
+                            <div class="product-image">
+                                {% if p.image_url and p.image_url.strip() %}
+                                    <img src="{{ p.image_url }}" alt="{{ p.product_name }}" onerror="this.src='/static/images/MAN.jpg'">
+                                {% else %}
+                                    <img src="{{ url_for('static', filename='images/MAN.jpg') }}" alt="{{ p.product_name }}">
+                                {% endif %}
+                            </div>
+                            <div class="product-info">
+                                <h4>{{ p.product_name }}</h4>
+                                <p class="product-price">₱{{ '%.2f'|format(p.price|float) }}</p>
+                            </div>
+                        </a>
+                        {% endfor %}
+                    {% else %}
+                        <div style="grid-column: 1/-1; text-align: center; padding: 40px; color: #999;">
+                            <p>No recommendations available</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Include Buyer Message Component -->
+    {% include '_message_buyer.html' %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" integrity="sha384-YvpcrYf0tY3lHB60NNkmXc5s9fDVZLESaAA55NDzOxhy9GkcIdslK1eN7N6jIeHz" crossorigin="anonymous"></script>
+    <script src="{{ url_for('js_file', filename='cart.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='message_buyer.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='message_count_realtime.js') }}"></script>
+
+    <script>
+        // Back button logic - go to original referrer or home
+        document.addEventListener('DOMContentLoaded', function() {
+            // Store the original referrer when arriving at cart
+            const storedReferrer = sessionStorage.getItem('cartReferrer');
+            if (!storedReferrer) {
+                const referrer = document.referrer;
+                if (referrer && referrer !== '') {
+                    sessionStorage.setItem('cartReferrer', referrer);
+                } else {
+                    sessionStorage.setItem('cartReferrer', '{{ url_for("home_page") }}');
+                }
+            }
+
+            const backBtn = document.getElementById('backBtn');
+            if (backBtn) {
+                backBtn.addEventListener('click', function() {
+                    const originalReferrer = sessionStorage.getItem('cartReferrer');
+                    if (originalReferrer) {
+                        window.location.href = originalReferrer;
+                        sessionStorage.removeItem('cartReferrer');
+                    } else {
+                        window.location.href = '{{ url_for("home_page") }}';
+                    }
+                });
+            }
+
+            // Make breadcrumb clickable
+            const breadcrumb = document.querySelector('.header-left .breadcrumb');
+            if (breadcrumb) {
+                breadcrumb.style.cursor = 'pointer';
+                breadcrumb.addEventListener('click', function() {
+                    window.location.href = '{{ url_for("home_page") }}';
+                });
+            }
+        });
+    </script>
+
+    <!-- Cart Variant Modal -->
+    <div id="cartVariantModal" hidden>
+      <div class="cvm-dialog" data-item-key="" data-pid="">
+        <div class="cvm-body">
+          <div class="cvm-section">
+            <div class="cvm-label">Color</div>
+            <div class="cvm-color-options"></div>
+          </div>
+          <div class="cvm-section">
+            <div class="cvm-label">Size</div>
+            <div class="cvm-size-options"></div>
+          </div>
+          <div class="cvm-section">
+            <div class="cvm-label">Quantity</div>
+            <div class="cvm-qty-row">
+              <button type="button" class="cvm-qty-dec">-</button>
+              <input type="number" class="cvm-qty-input" min="1" value="1">
+              <button type="button" class="cvm-qty-inc">+</button>
+            </div>
+            <small class="cvm-qty-hint"></small>
+          </div>
+        </div>
+        <div class="cvm-actions">
+          <button type="button" class="cvm-cancel">Cancel</button>
+          <button type="button" class="cvm-confirm">Confirm</button>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

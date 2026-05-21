@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes" />
+    <title>STRAVO • Home</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- Inter + Orbitron for techno/pixel vibe -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}?v=2" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='message_buyer.css') }}?v=1" />
+  </head>
+  
+  <body data-home2="true">
+    <!-- Top bar with 3D logo + single ticker -->
+    <div class="topbar">
+      <div class="ticker"><div class="track">
+        <span>DROP IS OUT NOW</span>
+        <span>BESTSELLERS: SHOP NOW</span>
+        <span>NEW ARRIVALS</span>
+        <span>LIMITED STOCK</span>
+        <span>DROP IS OUT NOW</span>
+        <span>BESTSELLERS: SHOP NOW</span>
+        <span>NEW ARRIVALS</span>
+        <span>LIMITED STOCK</span>
+        <span>DROP IS OUT NOW</span>
+        <span>BESTSELLERS: SHOP NOW</span>
+        <span>NEW ARRIVALS</span>
+        <span>LIMITED STOCK</span>
+      </div></div>
+    </div>
+
+    <div class="page-shell">
+      <header class="site-header">
+        <div class="header-inner">
+          <nav class="primary-nav">
+            <a href="{{ url_for('home2_page') }}" class="nav-logo" aria-label="STRAVO">
+              <img src="{{ url_for('static', filename='images/logo.png') }}" alt="STRAVO logo" />
+            </a>
+            <a href="{{ url_for('home_temp2') }}" class="nav-link underline">ABOUT</a>
+            <a href="{{ url_for('home2_page') }}" class="nav-link underline">PRODUCTS</a>
+            <a href="{{ url_for('new_arrivals_page2') }}" class="nav-link underline">NEW ARRIVALS</a> 
+            <a href="{{ url_for('best_seller_page2') }}" class="nav-link underline">BEST SELLER</a>
+            
+           
+          </nav>
+
+
+          <div class="header-actions">
+            <div class="search">
+              <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true" style="cursor: pointer;">
+                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <line x1="16.5" y1="16.5" x2="22" y2="22" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+              <input id="homeSearchInput" type="text" placeholder="Search" aria-label="Search" />
+            </div>
+            <script>
+              document.addEventListener('DOMContentLoaded', function() {
+                const searchIcon = document.querySelector('.search .search-icon');
+                const searchInput = document.getElementById('homeSearchInput');
+                
+                function goToSearch() {
+                  const query = searchInput ? searchInput.value.trim() : '';
+                  window.location.href = "{{ url_for('search2_page') }}?q=" + encodeURIComponent(query);
+                }
+                
+                if (searchIcon) {
+                  searchIcon.addEventListener('click', goToSearch);
+                }
+                
+                if (searchInput) {
+                  searchInput.addEventListener('click', goToSearch);
+                  searchInput.addEventListener('focus', goToSearch);
+                  searchInput.addEventListener('keypress', function(e) {
+                    if (e.key === 'Enter') {
+                      goToSearch();
+                    }
+                  });
+                }
+              });
+            </script>
+            <button class="icon-badge chat-trigger" aria-label="Chat Support" title="Chat with us">
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path>
+              </svg>
+            </button>
+            <a href="{{ url_for('login') }}" class="icon-badge" aria-label="Cart">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="21" r="1"></circle>
+                <circle cx="19" cy="21" r="1"></circle>
+                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+              </svg>
+            </a>
+            <a href="{{ url_for('login') }}" class="icon-badge" aria-label="Wishlist">
+              <svg viewBox="0 0 24 24" aria-hidden="true" style="width: 20px; height: 20px;">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a href="{{ url_for('login') }}" class="icon-badge" aria-label="Account">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm8 8a8 8 0 0 0-16 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </header>
+      
+      <!-- Landscape Banner Carousel -->
+      <section class="banner">
+        <div class="carousel" data-interval="4500">
+          <div class="slides">
+            {% if banners and banners|length > 0 %}
+              {% for banner in banners %}
+              <div class="slide {% if loop.first %}is-active{% endif %}">
+                <img src="{{ banner.banner_url }}" alt="Banner {{ loop.index }}" />
+              </div>
+              {% endfor %}
+            {% else %}
+              <!-- Fallback banners if no banners uploaded -->
+              <div class="slide is-active">
+                <img src="https://images.unsplash.com/photo-1520975916090-3105956dac38?q=80&w=1600&auto=format&fit=crop" alt="Drop is out now" />
+              </div>
+              <div class="slide">
+                <img src="https://images.unsplash.com/photo-1483985988355-763728e1935b?q=80&w=1600&auto=format&fit=crop" alt="Bestsellers" />
+              </div>
+              <div class="slide">
+                <img src="https://images.unsplash.com/photo-1512436991641-6745cdb1723f?q=80&w=1600&auto=format&fit=crop" alt="New arrivals" />
+              </div>
+            {% endif %}
+          </div>
+          <button class="nav prev" aria-label="Previous" data-allow-action="true">&#8249;</button>
+          <button class="nav next" aria-label="Next" data-allow-action="true">&#8250;</button>
+          <div class="dots" aria-label="Carousel Pagination"></div>
+        </div>
+      </section>
+
+      <!-- Categories Showcase (below banner) -->
+      <section class="men">
+        <div class="men-head">
+          <h2 class="fx-title">NEW MEN'S COLLECTION</h2>
+          <a href="#" id="viewCollection" class="men-cta">VIEW COLLECTION →</a>
+        </div>
+        <div class="categories">
+          <a class="category-tile" href="{{ url_for('home2_page') }}?category=Suits%20%26%20Blazers" data-targetcat="suits-blazers" style="--bg: url('{{ url_for('static', filename='images/MAN2.jpg') }}')">
+            <span>SUITS & BLAZERS</span>
+          </a>
+          <a class="category-tile" href="{{ url_for('home2_page') }}?category=Casual%20Shirts" data-targetcat="casual-shirts" style="--bg: url('{{ url_for('static', filename='images/tee.jpg') }}')">
+            <span>CASUAL SHIRTS</span>
+          </a>
+          <a class="category-tile" href="{{ url_for('home2_page') }}?category=Pants" data-targetcat="pants" style="--bg: url('{{ url_for('static', filename='images/jeans.jpg') }}')">
+            <span>PANTS</span>
+          </a>
+          <a class="category-tile" href="{{ url_for('home2_page') }}?category=Outerwear%20%26%20Jackets" data-targetcat="outerwear-jackets" style="--bg: url('{{ url_for('static', filename='images/MAN3.jpg') }}')">
+            <span>OUTERWEAR & JACKETS</span>
+          </a>
+        </div>
+        <div class="categories more-categories" id="moreCategories" hidden>
+          <a class="category-tile" href="{{ url_for('home2_page') }}?category=Activewear%20%26%20Fitness%20Gear" style="--bg: url('{{ url_for('static', filename='images/men1.jpg') }}')">
+            <span>ACTIVEWEAR & FITNESS GEAR</span>
+          </a>
+          <a class="category-tile" href="{{ url_for('home2_page') }}?category=Shoes" style="--bg: url('{{ url_for('static', filename='images/shoe.jpg') }}')">
+            <span>SHOES</span>
+          </a>
+          <a class="category-tile" href="{{ url_for('home2_page') }}?category=Accessories" style="--bg: url('{{ url_for('static', filename='images/beanie.jpg') }}')">
+            <span>ACCESSORIES</span>
+          </a>
+          <a class="category-tile" href="{{ url_for('home2_page') }}?category=Grooming%20Products" style="--bg: url('{{ url_for('static', filename='images/men1.jpg') }}')">
+            <span>GROOMING PRODUCTS</span>
+          </a>
+        </div>
+      </section>
+
+      
+
+      <main class="content">
+        <!-- No hero or categories in this layout -->
+
+        <!-- Product Grid (dynamic) -->
+        <section class="grid" id="productGrid" tabindex="-1">
+          {% if products %}
+            {% for p in products %}
+            {% set code = (p.sku if p is defined and p.sku is defined and p.sku else (p.product_code if p is defined and p.product_code is defined and p.product_code else (p.product_name[:3] if p.product_name is defined else ''))) | string | upper %}
+            <article class="card" data-soldout="{{ 1 if (p.stock is defined and p.stock|int <= 0) else 0 }}" data-cat="{{ p.category if p.category is defined else '' }}">
+              <a class="figure" href="{{ url_for('product_detail2', product_id=p.product_id) }}" aria-label="View {{ p.product_name }} details">
+              <img class="product-img" src="{{ p.image_url or url_for('static', filename='images/MAN.jpg') }}" alt="{{ p.product_name }}" loading="lazy" />
+                {% if (p.preorder is defined and p.preorder) or (p.is_preorder is defined and p.is_preorder) or (p.status is defined and p.status|string|lower == 'preorder') %}
+                <span class="badge badge-preorder">PRE-ORDER</span>
+                {% endif %}
+                {% if (p.stock is defined and p.stock|int <= 0) %}
+                <span class="badge badge-sold">SOLD OUT</span>
+                {% endif %}
+              </a>
+              <div class="card-meta">
+                <div class="card-text">
+                  <h3 class="fx-title">
+                    <a href="{{ url_for('product_detail2', product_id=p.product_id) }}">{{ p.product_name }}</a>
+                  </h3>
+                  <p class="fx-price">₱{{ '%.2f'|format(p.price|float) }}</p>
+                </div>
+                <div class="btn-row">
+                  <button class="btn-wish" title="Add to wishlist" data-product-id="{{ p.product_id }}">
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
+                  </button>
+                  <form method="post" action="{{ url_for('cart_add') }}" class="add-form" data-pid="{{ p.product_id }}">
+                    <input type="hidden" name="product_id" value="{{ p.product_id }}" />
+                    <button type="submit" class="add-btn rect" title="Add to cart">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+                        <circle cx="8" cy="21" r="1"></circle>
+                        <circle cx="19" cy="21" r="1"></circle>
+                        <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+                      </svg>
+                      ADD TO CART
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </article>
+            {% endfor %}
+          {% else %}
+            <div style="text-align: center; padding: 60px 20px;">
+              <h2 style="color: #666; margin-bottom: 20px;">No Products Available</h2>
+              <p style="color: #999; margin-bottom: 30px;">Check back later for new arrivals!</p>
+              <div style="background: #f5f5f5; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <strong>Debug Info:</strong><br>
+                Products count: {{ products|length }}<br>
+                Cart count: {{ cart_count }}<br>
+                {% if error %}<span style="color: red;">Error: {{ error }}</span>{% endif %}
+              </div>
+            </div>
+          {% endif %}
+        </section>
+      </main>
+
+      {% if total_pages and total_pages > 1 %}
+      <nav class="pagination" aria-label="Products pages" style="display:flex; justify-content:center; gap:12px; padding:16px 0;">
+        {% set prev_page = current_page - 1 %}
+        {% set next_page = current_page + 1 %}
+        {% if selected_category %}
+          <a href="{{ url_for('home2_page', page=1) }}?category={{ selected_category }}" class="page-link" {% if current_page == 1 %}aria-disabled="true"{% endif %}>« First</a>
+          <a href="{{ url_for('home2_page', page=prev_page if prev_page>0 else 1) }}?category={{ selected_category }}" class="page-link" {% if current_page == 1 %}aria-disabled="true"{% endif %}>‹ Prev</a>
+        {% else %}
+          <a href="{{ url_for('home2_page', page=1) }}" class="page-link" {% if current_page == 1 %}aria-disabled="true"{% endif %}>« First</a>
+          <a href="{{ url_for('home2_page', page=prev_page if prev_page>0 else 1) }}" class="page-link" {% if current_page == 1 %}aria-disabled="true"{% endif %}>‹ Prev</a>
+        {% endif %}
+        <span class="page-status">Page {{ current_page }} of {{ total_pages }}</span>
+        {% if selected_category %}
+          <a href="{{ url_for('home2_page', page=next_page if next_page<=total_pages else total_pages) }}?category={{ selected_category }}" class="page-link" {% if current_page == total_pages %}aria-disabled="true"{% endif %}>Next ›</a>
+          <a href="{{ url_for('home2_page', page=total_pages) }}?category={{ selected_category }}" class="page-link" {% if current_page == total_pages %}aria-disabled="true"{% endif %}>Last »</a>
+        {% else %}
+          <a href="{{ url_for('home2_page', page=next_page if next_page<=total_pages else total_pages) }}" class="page-link" {% if current_page == total_pages %}aria-disabled="true"{% endif %}>Next ›</a>
+          <a href="{{ url_for('home2_page', page=total_pages) }}" class="page-link" {% if current_page == total_pages %}aria-disabled="true"{% endif %}>Last »</a>
+        {% endif %}
+      </nav>
+      {% endif %}
+
+      
+    </div>
+
+    {% include '_message_buyer.html' %}
+
+    <script src="{{ url_for('js_file', filename='message_buyer.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='home.js') }}"></script>
+    <script id="wishlist-data" type="application/json">{{ wishlist_product_ids | tojson | safe if wishlist_product_ids else '[]' }}</script>
+    <script>
+      // Pass wishlist data to JavaScript
+      var wishlistDataEl = document.getElementById('wishlist-data');
+      var wishlistIds = wishlistDataEl ? JSON.parse(wishlistDataEl.textContent) : [];
+      window.wishlistProductIds = new Set(wishlistIds);
+    </script>
+    <script id="home2-config" type="application/json">{{ {
+        'shuffleEnabled': shuffle_enabled | default(False),
+        'forceLoginRedirect': force_login_redirect | default(False),
+        'loginUrl': url_for('login')
+      } | tojson | safe }}</script>
+    <script>
+      // Pass home2 config to JavaScript
+      var home2ConfigEl = document.getElementById('home2-config');
+      window.home2Config = home2ConfigEl ? JSON.parse(home2ConfigEl.textContent) : {
+        shuffleEnabled: false,
+        forceLoginRedirect: false,
+        loginUrl: '/login'
+      };
+    </script>
+    <script src="{{ url_for('js_file', filename='home2.js') }}"></script>
+    <script>
+      // Force login redirect for header icons in home2 (direct redirect, no alert)
+      (function() {
+        const loginUrl = "{{ url_for('login') }}";
+        
+        document.addEventListener('DOMContentLoaded', function() {
+          // Header Wishlist icon
+          const wishlistIcon = document.querySelector('a[href*="wishlist"], a[aria-label="Wishlist"]');
+          if (wishlistIcon) {
+            wishlistIcon.addEventListener('click', function(e) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              window.location.href = loginUrl;
+            }, true);
+          }
+          
+          // Header Account icon
+          const accountIcon = document.querySelector('a[href*="ongoing_orders"], a[aria-label="Account"]');
+          if (accountIcon) {
+            accountIcon.addEventListener('click', function(e) {
+              e.preventDefault();
+              e.stopImmediatePropagation();
+              window.location.href = loginUrl;
+            }, true);
+          }
+          
+          // Additional fallback: target all icon-badge links in header-actions (except cart which already goes to login)
+          const headerActions = document.querySelector('.header-actions');
+          if (headerActions) {
+            const allHeaderIcons = headerActions.querySelectorAll('a.icon-badge');
+            allHeaderIcons.forEach(function(icon) {
+              const href = icon.getAttribute('href') || '';
+              // Intercept wishlist and account links (cart already goes to login in HTML)
+              if (href.includes('wishlist') || href.includes('ongoing_orders')) {
+                icon.addEventListener('click', function(e) {
+                  e.preventDefault();
+                  e.stopImmediatePropagation();
+                  window.location.href = loginUrl;
+                }, true);
+              }
+            });
+          }
+        });
+      })();
+    </script>
+    <script></script>
+      
+      
+
+    <div id="variantModal" hidden>
+      <div class="variant-dialog" data-pid="">
+        <div class="variant-header">
+          <h3 class="variant-title">Select Options</h3>
+          <button type="button" class="variant-close" onclick="document.getElementById('variantModal').setAttribute('hidden', '')">×</button>
+        </div>
+        <div class="variant-product-info">
+          <h4 class="variant-product-name"></h4>
+          <div class="variant-product-price"></div>
+        </div>
+        <div class="variant-content">
+          <div class="variant-product-preview">
+            <img class="variant-product-image" src="" alt="Product">
+          </div>
+          <div class="variant-details">
+            <div class="variant-section">
+              <div class="variant-label">Color: <span class="variant-selected-color">Select</span></div>
+              <div class="variant-color-options"></div>
+            </div>
+            <div class="variant-section">
+              <div class="variant-label">Size</div>
+              <div class="variant-size-options"></div>
+            </div>
+            <div class="variant-section">
+              <div class="variant-label">Quantity</div>
+              <div class="variant-qty-controls">
+                <button type="button" class="variant-qty-btn variant-qty-dec">-</button>
+                <input type="number" class="variant-qty-input" min="1" value="1">
+                <button type="button" class="variant-qty-btn variant-qty-inc">+</button>
+              </div>
+              <small class="variant-qty-hint"></small>
+            </div>
+          </div>
+        </div>
+        <div class="variant-actions">
+          <button type="button" class="variant-cancel">Cancel</button>
+          <button type="button" class="variant-confirm">Add to Cart</button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // Sync cart count across all pages using localStorage
+      (function() {
+        function updateCartCount() {
+          const data = localStorage.getItem('cart_count_updated');
+          if (data) {
+            try {
+              const parsed = JSON.parse(data);
+              const cartBadge = document.getElementById('cart-count');
+              if (cartBadge) {
+                cartBadge.textContent = parsed.count || 0;
+              }
+            } catch (e) {
+              console.error('Error parsing cart count from localStorage:', e);
+            }
+          }
+        }
+
+        // Listen for storage changes from other tabs/windows
+        window.addEventListener('storage', function(e) {
+          if (e.key === 'cart_count_updated') {
+            updateCartCount();
+          }
+        });
+
+        // Check on page load and also fetch fresh count from server
+        document.addEventListener('DOMContentLoaded', function() {
+          updateCartCount();
+          
+          // Also fetch the latest cart count from server to ensure accuracy
+          fetch('{{ url_for("cart_count_api") }}', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+              'Accept': 'application/json'
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.cart_count !== undefined) {
+              const cartBadge = document.getElementById('cart-count');
+              if (cartBadge) {
+                cartBadge.textContent = data.cart_count;
+              }
+            }
+          })
+          .catch(error => console.error('Error fetching cart count:', error));
+        });
+      })();
+    </script>
+    {% include '_footer.html' %}
+  </body>
+  </html>

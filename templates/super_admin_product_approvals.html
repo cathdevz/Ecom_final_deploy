@@ -1,0 +1,155 @@
+{% extends "super_admin_base.html" %}
+
+{% block title %}Product Approvals - Super Admin{% endblock %}
+
+{% set active_page = 'products' %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='super_admin_product_approvals.css') }}" />
+<style>
+/* Loading spinner styles */
+.loading-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Pagination container styling */
+#pagination-container {
+  background: rgba(255,255,255,0.05);
+  border-radius: 8px;
+  border: 1px solid rgba(255,255,255,0.1);
+}
+
+#pagination-container button:hover:not(:disabled) {
+  background: #444 !important;
+  transform: translateY(-1px);
+}
+
+/* Loading state for table */
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  color: #fff;
+  font-size: 16px;
+}
+
+.loading-state .loading-spinner {
+  margin-right: 10px;
+  width: 24px;
+  height: 24px;
+}
+</style>
+{% endblock %}
+
+{% block page_title %}Product Approvals{% endblock %}
+
+{% block search_placeholder %}Search products{% endblock %}
+
+{% block content %}
+<div class="seller-page-container">
+  <div class="seller-header-row">
+    <div class="seller-tabs">
+      <button class="tab is-active" data-status="all">All</button>
+      <button class="tab" data-status="pending">Pending</button>
+      <button class="tab" data-status="approved">Approved</button>
+      <button class="tab" data-status="rejected">Rejected</button>
+    </div>
+  </div>
+  <div class="seller-table-container">
+    <div class="seller-table-header">
+      <div>Image</div>
+      <div>Product Name</div>
+      <div>Seller</div>
+      <div>Category</div>
+      <div>Price</div>
+      <div>Submission Date</div>
+      <div>Status</div>
+      <div>Action</div>
+    </div>
+    <div class="seller-table-body" id="product-table-body">
+      <!-- Product data will be populated by JavaScript -->
+    </div>
+    <div class="seller-table-empty" id="emptyState">
+      <span>No products found.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Modal for detailed product view -->
+<div class="modal" id="detailModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Product Information</h2>
+      <span class="close">&times;</span>
+    </div>
+    <div class="modal-body" id="modal-body">
+      <!-- Product details will be populated by JavaScript -->
+    </div>
+  </div>
+</div>
+
+<!-- Modal for report form -->
+<div class="modal" id="reportModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Report Product Violation</h2>
+      <span class="close" onclick="closeReportModal()">&times;</span>
+    </div>
+    <div class="modal-body">
+      <form id="reportForm">
+        <div class="form-group">
+          <label for="violationType">Violation Type:</label>
+          <select id="violationType" required>
+            <option value="">Select violation type</option>
+            <option value="Inappropriate Content">Inappropriate Content</option>
+            <option value="Wrong Category">Wrong Category</option>
+            <option value="Fake Product">Fake Product</option>
+            <option value="Misleading Description">Misleading Description</option>
+            <option value="Policy Violation">Policy Violation</option>
+            <option value="Other">Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="severity">Severity:</label>
+          <select id="severity" required>
+            <option value="">Select severity</option>
+            <option value="Low">Low</option>
+            <option value="Medium">Medium</option>
+            <option value="High">High</option>
+            <option value="Critical">Critical</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="description">Description:</label>
+          <textarea id="description" placeholder="Please provide detailed description of the violation..." required></textarea>
+        </div>
+        <div class="form-actions">
+          <button type="button" class="btn btn-cancel" onclick="closeReportModal()">Cancel</button>
+          <button type="submit" class="btn btn-submit">Submit Report</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Image Viewer Modal -->
+<div id="imageViewer" style="display: none; position: fixed; z-index: 9999; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); align-items: center; justify-content: center;" onclick="closeImageViewer()">
+  <span style="position: absolute; top: 10px; right: 25px; color: #f1f1f1; font-size: 50px; font-weight: bold; cursor: pointer; transition: 0.3s; line-height: 1;" onmouseover="this.style.color='#fff'" onmouseout="this.style.color='#f1f1f1'" onclick="closeImageViewer()">&times;</span>
+  <img id="viewerImage" style="max-width: 90%; max-height: 90%; object-fit: contain; border-radius: 8px;" onclick="event.stopPropagation()">
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('js_file', filename='super_admin_product_approvals.js') }}"></script>
+{% endblock %}

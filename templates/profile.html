@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='home.css') }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='profile.css') }}" />
+  </head>
+  <body>
+    <!-- Top bar and site header for consistency -->
+    <div class="topbar">
+      <div class="ticker"><div class="track">
+        <span>DROP IS OUT NOW</span>
+        <span>BESTSELLERS: SHOP NOW</span>
+        <span>NEW ARRIVALS</span>
+        <span>LIMITED STOCK</span>
+      </div></div>
+    </div>
+    <header class="site-header">
+      <div class="header-inner">
+        <nav class="primary-nav center">
+          <a href="{{ url_for('home') }}" class="nav-logo" aria-label="STRAVO">
+            <img src="{{ url_for('static', filename='images/web.png') }}" alt="STRAVO logo" />
+          </a>
+          <a href="{{ url_for('home_page') }}" class="nav-link underline">SHOP ALL</a>
+          <a href="{{ url_for('home_page') }}" class="nav-link underline">PRODUCTS</a>
+        </nav>
+        <div class="header-actions">
+          <div class="search">
+            <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
+              <line x1="16.5" y1="16.5" x2="22" y2="22" stroke="currentColor" stroke-width="1.5" />
+            </svg>
+            <input type="text" placeholder="Search" aria-label="Search" />
+          </div>
+          <a href="{{ url_for('cart_view') }}" class="icon-badge" aria-label="Cart">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 8h12l-1 11H7L6 8z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              <path d="M9 8c0-1.657 1.343-3 3-3s3 1.343 3 3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span id="cart-count" class="badge">{{ cart_count or 0 }}</span>
+          </a>
+          <a href="{{ url_for('ongoing_orders') }}" class="icon-badge" aria-label="Account">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm8 8a8 8 0 0 0-16 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </a>
+        </div>
+      </div>
+    </header>
+    <div class="profile-shell">
+      <div class="profile-card">
+        <header class="profile-header">
+          <a class="back-link" href="{{ url_for('home_page') }}">&lt; Back to store</a>
+          <div class="identity">
+            <div class="avatar" aria-hidden="true"></div>
+            <div class="who">
+              <h1 class="name" id="name">{{ prefill_name or '—' }}</h1>
+              <p class="email" id="email">{{ prefill_email or '—' }}</p>
+            </div>
+          </div>
+          <a class="edit-btn" href="{{ url_for('edit_profile') }}">Edit profile</a>
+        </header>
+
+        <div class="actions">
+          <a class="sell-btn" href="{{ url_for('signup') }}">
+            <span class="store-icon" aria-hidden="true">🏬</span>
+            <span>Start selling</span>
+          </a>
+        </div>
+
+        <hr class="divider" />
+
+        <section class="statuses">
+          <div class="status">
+            <div class="status-icon" aria-hidden="true">🚚</div>
+            <div class="status-label">Ongoing</div>
+          </div>
+          <div class="status">
+            <div class="status-icon" aria-hidden="true">✅🚚</div>
+            <div class="status-label">Completed</div>
+          </div>
+          <div class="status">
+            <div class="status-icon" aria-hidden="true">📦✖</div>
+            <div class="status-label">Cancelled</div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <script>
+      // Sync cart count across all pages using localStorage
+      (function() {
+        function updateCartCount() {
+          const data = localStorage.getItem('cart_count_updated');
+          if (data) {
+            try {
+              const parsed = JSON.parse(data);
+              const cartBadge = document.getElementById('cart-count');
+              if (cartBadge) {
+                cartBadge.textContent = parsed.count || 0;
+              }
+            } catch (e) {
+              console.error('Error parsing cart count from localStorage:', e);
+            }
+          }
+        }
+
+        // Listen for storage changes from other tabs/windows
+        window.addEventListener('storage', function(e) {
+          if (e.key === 'cart_count_updated') {
+            updateCartCount();
+          }
+        });
+
+        // Check on page load and also fetch fresh count from server
+        document.addEventListener('DOMContentLoaded', function() {
+          updateCartCount();
+          
+          // Also fetch the latest cart count from server to ensure accuracy
+          fetch('{{ url_for("cart_count_api") }}', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+              'Accept': 'application/json'
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.cart_count !== undefined) {
+              const cartBadge = document.getElementById('cart-count');
+              if (cartBadge) {
+                cartBadge.textContent = data.cart_count;
+              }
+            }
+          })
+          .catch(error => console.error('Error fetching cart count:', error));
+        });
+      })();
+    </script>
+  </body>
+  </html>
+
+
+

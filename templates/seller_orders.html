@@ -1,0 +1,48 @@
+{% extends "seller_base.html" %}
+
+{% block title %}Seller Orders{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='seller_orders.css') }}" />
+{% endblock %}
+
+{% block header_title %}Seller Orders{% endblock %}
+
+{% block content %}
+<!-- Add seller information for JavaScript -->
+<div data-seller-name="{{ seller_store_name }}" data-seller-id="{{ seller_id }}" style="display: none;"></div>
+
+<!-- Inalis ang tabs dito -->
+<div class="order-page-container">
+  <div class="order-header-row">
+    <div class="order-tabs">
+      <button class="tab is-active" data-status="">All Orders</button>
+      <button class="tab" data-status="pending">Pending</button>
+      <button class="tab" data-status="ready">Ready for Pickup</button>
+      <button class="tab" data-status="in-transit">In Transit</button>
+      <button class="tab" data-status="delivered">Delivered</button>
+      <button class="tab" data-status="completed">Completed</button>
+      <button class="tab" data-status="cancelled">Cancelled</button>
+    </div>
+  </div>
+  <div class="order-table-container">
+    <div class="order-table-header">
+      <div>Order ID</div>
+      <div>Date</div>
+      <div>Customer</div>
+      <div>Product Ordered</div>
+      <div>Quantity</div>
+      <div>Total Price</div>
+      <div>Status</div>
+      <div>Action</div>
+    </div>
+    <div class="orders-list" id="ordersList">
+      <!-- Sample orders will be loaded here -->
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('js_file', filename='seller_orders.js') }}"></script>
+{% endblock %}

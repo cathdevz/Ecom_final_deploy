@@ -1,0 +1,259 @@
+/* Seller Floating Sidebar - Shared across all seller pages - Matching buyer design */
+
+.seller-floating-sidebar {
+  position: fixed;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 260px;
+  background: 
+    radial-gradient(ellipse 600px 200px at 15% 30%, rgba(70,70,70,0.15) 0%, transparent 40%),
+    radial-gradient(ellipse 550px 180px at 20% 70%, rgba(65,65,65,0.12) 0%, transparent 38%),
+    linear-gradient(135deg, #000000 0%, #0a0a0a 20%, #151515 50%, #0f0f0f 80%, #000000 100%);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  color: #fff;
+  padding: 20px 12px;
+  display: grid;
+  grid-template-rows: auto auto auto auto 1fr auto auto;
+  gap: 16px;
+  z-index: 1000;
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.05);
+}
+
+.seller-floating-sidebar::-webkit-scrollbar {
+  display: none;
+}
+
+/* User Info - Matching buyer design */
+.seller-floating-sidebar .me {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 6px;
+  border-radius: 12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+}
+
+.seller-floating-sidebar .me:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateX(2px);
+}
+
+.seller-floating-sidebar .avatar {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #5c6470 0%, #4a5360 100%);
+  border: 2px solid rgba(255, 255, 255, 0.1);
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+}
+
+.seller-floating-sidebar .me:hover .avatar {
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow: 0 6px 16px rgba(255, 255, 255, 0.1);
+  transform: scale(1.05);
+}
+
+.seller-floating-sidebar .avatar img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+.seller-floating-sidebar .id .name {
+  font-weight: 700;
+  font-size: 12px;
+  color: #ffffff;
+  transition: color 0.2s ease;
+  font-family: 'Orbitron', system-ui, sans-serif;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seller-floating-sidebar .me:hover .id .name {
+  color: #ffffff;
+}
+
+.seller-floating-sidebar .id .handle {
+  font-size: 10px;
+  opacity: 0.6;
+  transition: opacity 0.2s ease;
+  font-family: 'Orbitron', system-ui, sans-serif;
+  letter-spacing: 0.3px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.seller-floating-sidebar .me:hover .id .handle {
+  opacity: 0.8;
+}
+
+/* Section Title - Matching buyer design */
+.seller-floating-sidebar .section-title { 
+  font-size: 11px; 
+  font-weight: 800; 
+  color: rgba(255, 255, 255, 0.5); 
+  margin-bottom: 0; 
+  margin-top: 36px; 
+  text-transform: uppercase; 
+  letter-spacing: 2.5px;
+  font-family: 'Orbitron', system-ui, sans-serif;
+  transition: color 0.2s ease;
+}
+
+/* Separators - Matching buyer design */
+.seller-floating-sidebar .separator {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, 0.1) 50%, transparent 100%);
+  margin: 8px 0;
+  transition: background 0.3s ease;
+}
+
+.seller-floating-sidebar .separator-start {
+  margin-bottom: 0px;
+}
+
+.seller-floating-sidebar .separator-bottom {
+  margin-top: -20px;
+}
+
+/* Menu - Matching buyer design */
+.seller-floating-sidebar .menu {
+  display: grid;
+  gap: 6px;
+}
+
+.seller-floating-sidebar .menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  position: relative;
+  z-index: 0;
+  border-radius: 12px;
+  margin-left: 0;
+  padding: 10px 12px;
+  text-decoration: none;
+  color: #cdd3dc;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  font-weight: 700;
+  font-size: 11px;
+  letter-spacing: 0.5px;
+  font-family: 'Orbitron', system-ui, sans-serif;
+  width: 100%;
+  min-height: 40px;
+  text-transform: uppercase;
+  box-sizing: border-box;
+}
+
+.seller-floating-sidebar .menu-item:link,
+.seller-floating-sidebar .menu-item:visited {
+  color: #cdd3dc;
+  text-decoration: none;
+}
+
+.seller-floating-sidebar .menu-item:hover {
+  background: rgba(255, 255, 255, 0.12);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  border-radius: 12px;
+  color: #ffffff;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateX(2px);
+  box-shadow: 0 4px 16px rgba(255, 255, 255, 0.1), inset 0 1px 1px rgba(255, 255, 255, 0.2);
+}
+
+.seller-floating-sidebar .menu-item.is-active {
+  background: transparent;
+  backdrop-filter: none;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  color: #ffffff !important;
+  border-radius: 12px;
+  box-shadow: none;
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.seller-floating-sidebar .menu-item.is-active:link,
+.seller-floating-sidebar .menu-item.is-active:visited {
+  color: #ffffff !important;
+}
+
+.seller-floating-sidebar .menu-item.is-active::after,
+.seller-floating-sidebar .menu-item.is-active::before {
+  display: none;
+}
+
+.seller-floating-sidebar .menu-item i {
+  font-size: 16px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.seller-floating-sidebar .menu-item:hover i {
+  color: #ffffff;
+  transform: scale(1.05);
+}
+
+.seller-floating-sidebar .menu-item.is-active i {
+  color: #ffffff !important;
+}
+
+/* Bottom Section - Matching buyer design */
+.seller-floating-sidebar .bottom {
+  display: grid;
+  gap: 0px;
+}
+
+.seller-floating-sidebar .bottom .menu-item {
+  font-size: 11px;
+  padding: 10px 12px;
+  min-height: 40px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Content Wrapper - for pages using floating sidebar */
+.seller-content-wrapper {
+  margin-left: 260px;
+  min-height: 100vh;
+}
+
+/* Responsive */
+@media (max-width: 980px) {
+  .seller-floating-sidebar {
+    width: 220px;
+  }
+  
+  .seller-content-wrapper {
+    margin-left: 220px;
+  }
+}
+
+@media (max-width: 768px) {
+  .seller-floating-sidebar {
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  
+  .seller-floating-sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  
+  .seller-content-wrapper {
+    margin-left: 0;
+  }
+}

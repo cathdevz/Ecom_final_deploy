@@ -1,0 +1,43 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: app-flask
+    env_file: .env
+    ports:
+      - "5000:5000"
+    environment:
+      - FLASK_ENV=production
+      - FLASK_APP=app.py
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./:/app
+      - ./logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - stravo-network
+    command: python app.py
+
+  superadmin:
+    build:
+      context: .
+      dockerfile: Dockerfile.superadmin
+    container_name: superadmin-flask
+    env_file: .env
+    ports:
+      - "5001:5001"
+    environment:
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+    volumes:
+      - ./:/app
+      - ./logs:/app/logs
+    restart: unless-stopped
+    networks:
+      - stravo-network
+    command: python super_admin.py
+
+networks: 
+  stravo-network:
+    driver: bridge

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>W.CONCEPT • Addicted to Fashion</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;900&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+</head>
+<body class="landing">
+    <header class="hero-nav">
+        <span class="brand">STRAVO</span>
+        <div class="nav-right">
+            <a href="{{ url_for('login') }}" class="login-btn">Login</a>
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+        </div>
+    </header>
+
+    <section class="landing-hero">
+        <span class="hero-whisper">FOR MEN</span>
+
+        <div class="hero-scroll">
+            <div class="line"></div>
+            <span>FASHION</span>
+        </div>
+
+        <span class="hero-line addicted">ADDICTED</span>
+        <a href="{{ url_for('home2_page') }}" class="shop-link">Shop now</a>
+        <span class="hero-line to">TO</span>
+        <span class="hero-line fashion">FASHION<span class="dot">.</span></span>
+
+        <figure class="hero-figure">
+            <img src="{{ url_for('static', filename='images/manman.png') }}" alt="Fashion model">
+        </figure>
+
+        <div class="hero-pagination">
+            <span class="page">11/22</span>
+            <div class="dots">
+                <span class="is-active"></span>
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+
+        <span class="hero-year">2025</span>
+    </section>
+    {% include '_footer.html' %}
+</body>
+</html>
+

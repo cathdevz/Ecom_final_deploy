@@ -1,0 +1,54 @@
+{% extends "seller_base.html" %}
+
+{% block title %}Seller Reviews{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='seller_reviews.css') }}" />
+{% endblock %}
+
+{% block header_title %}Product Reviews{% endblock %}
+
+{% block header_search %}
+<div class="search">
+  <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor"/><line x1="16.5" y1="16.5" x2="22" y2="22" stroke="currentColor"/></svg>
+  <input id="sr-search" aria-label="Search" placeholder="Search" />
+</div>
+{% endblock %}
+
+{% block content %}
+<section class="reviews-page">
+  <div class="table-wrap">
+    <div class="table-head">
+      <div>Product</div>
+      <div>Category</div>
+      <div>Price</div>
+      <div>Avg Rating</div>
+      <div>Total Reviews</div>
+    </div>
+    <div id="productsBody" class="table-body"></div>
+    <div id="emptyState" class="empty" style="display:none;">No products found.</div>
+  </div>
+</section>
+
+<!-- Reviews Modal -->
+<div id="reviewsModal" class="modal">
+  <div class="modal-backdrop"></div>
+  <div class="modal-dialog">
+    <div class="modal-header">
+      <h2 id="modalTitle">Product Reviews</h2>
+      <button class="modal-close" data-close>&times;</button>
+    </div>
+    <div class="modal-body">
+      <div id="reviewsList" class="reviews-list"></div>
+      <div id="reviewsEmpty" class="reviews-empty" style="display:none;">No reviews yet for this product.</div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn" data-close>Close</button>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{{ url_for('js_file', filename='seller_reviews.js') }}"></script>
+{% endblock %}

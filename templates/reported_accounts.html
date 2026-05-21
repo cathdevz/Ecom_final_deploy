@@ -1,0 +1,497 @@
+{% extends "super_admin_base.html" %}
+
+{% block title %}Reported Accounts - Super Admin{% endblock %}
+
+{% set active_page = 'reported' %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='super_admin_seller_approvals.css') }}" />
+<style>
+/* Loading spinner styles - EXACT COPY from seller approval */
+.loading-spinner {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border: 3px solid rgba(255,255,255,0.3);
+  border-radius: 50%;
+  border-top-color: #fff;
+  animation: spin 1s ease-in-out infinite;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+/* Loading state for table - EXACT COPY from seller approval */
+.loading-state {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  color: #fff;
+  font-size: 16px;
+}
+
+.loading-state .loading-spinner {
+  margin-right: 10px;
+  width: 24px;
+  height: 24px;
+}
+
+/* Notification Styles */
+.notification {
+  position: fixed;
+  top: 20px;
+  right: 20px;
+  padding: 15px 20px;
+  border-radius: 8px;
+  color: white;
+  font-weight: 500;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  animation: slideIn 0.3s ease-out;
+}
+
+.notification.success {
+  background: #28a745;
+}
+
+.notification.error {
+  background: #dc3545;
+}
+
+.notification.info {
+  background: #17a2b8;
+}
+
+@keyframes slideIn {
+  from {
+    transform: translateX(100%);
+    opacity: 0;
+  }
+  to {
+    transform: translateX(0);
+    opacity: 1;
+  }
+}
+
+/* Tab Styles */
+.reported-accounts-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e9ecef;
+  padding-bottom: 10px;
+}
+
+.tab-button {
+  padding: 10px 20px;
+  border: none;
+  background: #f8f9fa;
+  color: #6c757d;
+  border-radius: 8px 8px 0 0;
+  cursor: pointer;
+  font-weight: 500;
+  transition: all 0.3s ease;
+}
+
+.tab-button.active {
+  background: #007bff;
+  color: white;
+  border-bottom: 2px solid #007bff;
+}
+
+.tab-button:hover:not(.active) {
+  background: #e9ecef;
+  color: #495057;
+}
+
+.tab-content {
+  display: block;
+}
+
+/* Table Styles */
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 15px;
+}
+
+.admin-table th,
+.admin-table td {
+  padding: 12px;
+  text-align: left;
+  border-bottom: 1px solid #dee2e6;
+}
+
+.admin-table th {
+  background: #f8f9fa;
+  font-weight: 600;
+  color: #495057;
+}
+
+.admin-table tr:hover {
+  background: #f8f9fa;
+}
+
+.user-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.user-id {
+  font-size: 12px;
+  color: #6c757d;
+}
+
+.role-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: uppercase;
+}
+
+.role-admin { background: #007bff; color: white; }
+.role-seller { background: #28a745; color: white; }
+.role-buyer { background: #6c757d; color: white; }
+
+.ban-type-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.ban-permanent { background: #dc3545; color: white; }
+.ban-temporary { background: #ffc107; color: #212529; }
+
+.status-badge {
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 12px;
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.status-active { background: #28a745; color: white; }
+.status-lifted { background: #6c757d; color: white; }
+
+.reason-text {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.date-info {
+  font-size: 14px;
+  color: #6c757d;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-warning {
+  background: #ffc107;
+  color: #212529;
+}
+
+.btn-warning:hover {
+  background: #e0a800;
+}
+
+.action-buttons {
+  display: flex;
+  gap: 5px;
+}
+
+.btn-sm {
+  padding: 6px 12px;
+  font-size: 12px;
+  border-radius: 4px;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-weight: 500;
+}
+
+.btn-danger {
+  background: #dc3545;
+  color: white;
+}
+
+.btn-danger:hover {
+  background: #c82333;
+}
+
+.btn-warning {
+  background: #ffc107;
+  color: #212529;
+}
+
+.btn-warning:hover {
+  background: #e0a800;
+}
+
+.btn-info {
+  background: #17a2b8;
+  color: white;
+}
+
+.btn-info:hover {
+  background: #138496;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.report-badge {
+  display: inline-block;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  font-weight: bold;
+  font-size: 14px;
+}
+
+.report-badge.level-1 {
+  background: #ffc107;
+  color: #333;
+}
+
+.report-badge.level-2 {
+  background: #fd7e14;
+}
+
+.report-badge.level-3 {
+  background: #dc3545;
+}
+
+.table-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+</style>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" />
+<link rel="stylesheet" href="{{ url_for('static', filename='super_admin_reported_accounts.css') }}" />
+<link rel="stylesheet" href="{{ url_for('static', filename='super_admin_common.css') }}" />
+{% endblock %}
+
+{% block page_title %}Reported Accounts{% endblock %}
+
+{% block search_placeholder %}Search reported accounts{% endblock %}
+
+{% block content %}
+<!-- Tabs Navigation -->
+<div class="reported-accounts-tabs">
+  <button class="tab-button active" data-tab="active" onclick="switchTab('active')">
+    Active
+  </button>
+  <button class="tab-button" data-tab="archive-ban" onclick="switchTab('archive-ban')">
+    Archive Ban
+  </button>
+</div>
+
+<!-- Loading State - EXACT COPY from seller approval -->
+<div id="loadingSpinner" class="loading-state" style="display: flex;">
+  <div class="loading-spinner"></div>Loading accounts...
+</div>
+
+<!-- Content Container -->
+<div id="reportsContent" style="display: none;">
+  <div class="seller-table-container">
+    <div class="seller-table-header">
+      {% if simple %}
+        <div>Report ID</div>
+        <div>Reported User ID</div>
+        <div>Reported By User ID</div>
+        <div>Reason</div>
+        <div>Description</div>
+        <div>Admin Notes</div>
+        <div>Full Name</div>
+        <div>Email</div>
+        <div>Created At</div>
+        <div>Updated At</div>
+      {% else %}
+        <div>Report Count</div>
+        <div>Name</div>
+        <div>Email</div>
+        <div>Reasons</div>
+        <div>Reporters</div>
+        <div>Last Reported</div>
+        <div>Action</div>
+      {% endif %}
+    </div>
+    <div class="seller-table-body" id="reports-table-body">
+      {% if initial_reports %}
+        {% for r in initial_reports %}
+          {% if simple %}
+            <div class="seller-table-row open-ban" data-ssr="1"
+                 data-report-id="{{ r.report_id }}"
+                 data-reported-user-id="{{ r.reported_user_id }}"
+                 data-reported-by-user-id="{{ r.reported_by_user_id }}"
+                 data-created-at="{{ r.created_at }}"
+                 data-updated-at="{{ r.updated_at }}"
+                 data-reporter-name="{{ r.reporter_full_name|e }}"
+                 data-reporter-email="{{ r.reporter_email|e }}"
+                 data-description="{{ r.description|e }}"
+                 data-admin-notes="{{ r.admin_notes|e }}"
+                 data-status="{{ r.status }}"
+                 data-name="{{ r.reported_display_name or '' }}"
+                 data-reported-email="{{ r.reported_email or '' }}"
+                 data-reported-role="{{ r.reported_role or '' }}"
+                 data-reason="{{ r.reason or '' }}"
+                 data-date="{{ r.created_at }}"
+                 style="cursor: pointer;">
+              <div>{{ r.report_id }}</div>
+              <div>{{ r.reported_user_id }}</div>
+              <div>{{ r.reported_by_user_id }}</div>
+              <div class="truncate" title="{{ r.reason }}">{{ r.reason }}</div>
+              <div class="truncate" title="{{ r.description }}">{{ r.description or '' }}</div>
+              <div>{{ r.status }}</div>
+              <div class="truncate" title="{{ r.admin_notes }}">{{ r.admin_notes or '' }}</div>
+              <div>{{ r.reported_role or '' }}</div>
+              <div>{{ r.reported_display_name or '' }}</div>
+              <div>{{ r.reported_email or '' }}</div>
+              <div>{{ r.created_at }}</div>
+              <div>{{ r.updated_at }}</div>
+            </div>
+          {% else %}
+            <div class="seller-table-row open-ban" data-ssr="1"
+                 data-report-id="{{ r.report_ids }}"
+                 data-reported-user-id="{{ r.reported_user_id }}"
+                 data-reported-by-user-id="{{ r.reporter_ids }}"
+                 data-created-at="{{ r.created_at }}"
+                 data-updated-at="{{ r.updated_at }}"
+                 data-reporter-names="{{ r.reporter_names|e }}"
+                 data-reporter-emails="{{ r.reporter_emails|e }}"
+                 data-reasons="{{ r.reasons|e }}"
+                 data-admin-notes="{{ r.admin_notes|e }}"
+                 data-status="{{ r.status }}"
+                 data-name="{{ r.reported_display_name or '' }}"
+                 data-reported-email="{{ r.reported_email or '' }}"
+                 data-reported-role="{{ r.reported_role or '' }}"
+                 data-reason="{{ r.reasons or '' }}"
+                 data-date="{{ r.last_reported_at }}"
+                 style="cursor: pointer;">
+              {% set report_level = 3 if r.report_count >= 3 else r.report_count %}
+              <div><span class="report-badge level-{{ report_level }}">{{ r.report_count if r.report_count <= 3 else 3 }}</span></div>
+              <div class="font-weight-bold">
+                {{ r.reported_display_name or '' }}
+              </div>
+              <div class="truncate" title="{{ r.reported_email or '' }}">{{ r.reported_email or '' }}</div>
+              <div class="truncate" title="{{ r.reasons }}">{{ r.reasons or '' }}</div>
+              <div class="truncate" title="{{ r.reporter_names }}">{{ r.reporter_names or '' }}</div>
+              <div>{{ r.last_reported_at }}</div>
+              <div class="action-buttons" onclick="event.stopPropagation();">
+                <button class="btn btn-sm btn-info" onclick="banAccount('{{ r.reported_user_id }}', '{{ r.reasons|e }}', this)">
+                  <i class="bi bi-x-circle"></i> BAN
+                </button>
+              </div>
+            </div>
+          {% endif %}
+        {% endfor %}
+      {% endif %}
+    </div>
+    <div class="seller-table-empty" id="reports-empty-state" {% if initial_reports %}style="display:none"{% endif %}>
+      <span>No reported accounts found.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Archive Ban Tab -->
+<div id="archiveBanContent" class="tab-content" style="display: none;">
+  <div class="seller-table-container">
+    <div class="seller-table-header">
+      <div>Report Count</div>
+      <div>Name</div>
+      <div>Email</div>
+      <div>Reasons</div>
+      <div>Reporters</div>
+      <div>Banned On</div>
+      <div>Action</div>
+    </div>
+    <div class="seller-table-body" id="banned-accounts-table-body">
+      <!-- Banned accounts will be loaded here via JavaScript -->
+    </div>
+    <div class="seller-table-empty" id="banned-empty-state" style="display: none;">
+      <span>No banned accounts found.</span>
+    </div>
+  </div>
+</div>
+
+<!-- Ban Details Modal -->
+<div id="detailModal" class="modal" style="display: none;">
+  <div class="modal-content">
+    <div id="modal-body"></div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+  // Set data attributes on body for JS access
+  document.body.setAttribute('data-initial-type', '{{ initial_type }}');
+  document.body.setAttribute('data-ban-url', '{{ url_for("super_admin.api_ban_account") }}');
+  document.body.setAttribute('data-unban-url', '{{ url_for("super_admin.api_unban_account") }}');
+  document.body.setAttribute('data-banned-list-url', '{{ url_for("super_admin.api_banned_accounts") }}');
+</script>
+<script src="{{ url_for('js_file', filename='ban_details.js') }}"></script>
+<!-- Improved reported accounts handler with loading indicator -->
+<script src="{{ url_for('js_file', filename='reported_accounts_fix_v2.js') }}"></script>
+{% if simple %}
+<script>
+  // Hide submenu in simple mode
+  (function(){
+    var submenu = document.getElementById('reportedSubmenu');
+    if (submenu) submenu.style.display = 'none';
+  })();
+</script>
+{% endif %}
+<script>
+  // Override base template behavior for reported accounts page
+  (function() {
+    const submenu = document.getElementById('reportedSubmenu');
+    const wrapper = document.querySelector('.has-submenu');
+    const initialType = (document.body.getAttribute('data-initial-type') || 'all').toLowerCase();
+    
+    if (submenu && wrapper) {
+      // Keep submenu open on this page
+      submenu.style.display = 'block';
+      wrapper.classList.add('is-open');
+      
+      // Highlight active sub-item if buyer/seller/rider
+      if (["buyer","seller","rider"].includes(initialType)) {
+        const active = submenu.querySelector(`.submenu-item[data-type="${initialType}"]`);
+        if (active) active.classList.add('is-active');
+      }
+      
+      // Prevent hover close on this page
+      wrapper.removeEventListener('mouseleave', function() {});
+    }
+  })();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}

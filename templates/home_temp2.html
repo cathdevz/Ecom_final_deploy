@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>STRAVO • Temp Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background: #000000;
+      color: #ffffff;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: radial-gradient(circle at 20% 50%, rgba(255, 255, 255, 0.05) 0%, transparent 50%),
+                  radial-gradient(circle at 80% 80%, rgba(255, 255, 255, 0.03) 0%, transparent 50%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px 16px;
+      position: relative;
+      z-index: 1;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .logo {
+      font-size: 20px;
+      font-weight: 800;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      letter-spacing: 2px;
+      background: linear-gradient(135deg, #ffffff 0%, #cccccc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    nav {
+      display: flex;
+      gap: 20px;
+    }
+
+    nav a {
+      color: rgba(255, 255, 255, 0.6);
+      text-decoration: none;
+      font-size: 11px;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      border-bottom: 2px solid transparent;
+    }
+
+    nav a:hover {
+      color: #ffffff;
+      border-bottom-color: rgba(255, 255, 255, 0.3);
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 40px;
+    }
+
+    .hero h1 {
+      font-size: 36px;
+      font-weight: 800;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      margin-bottom: 12px;
+      letter-spacing: 1px;
+      color: #ffffff;
+    }
+
+    .hero p {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 24px;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      letter-spacing: 0.5px;
+      font-weight: 600;
+    }
+
+
+
+    .about-section {
+      margin: 40px 0;
+      padding: 30px 24px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+      scroll-margin-top: 100px;
+    }
+
+    .about-content {
+      max-width: 800px;
+      margin: 0 auto;
+    }
+
+    .about-content h2 {
+      font-size: 28px;
+      font-weight: 800;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      margin-bottom: 8px;
+      letter-spacing: 1px;
+      color: #ffffff;
+    }
+
+    .about-tagline {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 16px;
+      font-style: italic;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      letter-spacing: 0.5px;
+    }
+
+    .about-text {
+      font-size: 12px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 12px;
+      text-align: justify;
+    }
+
+    .about-mission {
+      font-size: 12px;
+      line-height: 1.6;
+      color: rgba(255, 255, 255, 0.75);
+      margin-top: 16px;
+      padding: 12px;
+      border-left: 3px solid rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 8px;
+      backdrop-filter: blur(10px);
+    }
+
+    .sdg-section {
+      margin: 40px 0;
+      padding: 30px 24px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .sdg-content {
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .sdg-content h2 {
+      font-size: 28px;
+      font-weight: 800;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      margin-bottom: 24px;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-align: center;
+    }
+
+    .sdg-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 16px;
+      margin-top: 20px;
+      align-items: stretch;
+    }
+
+    .sdg-item {
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(10px);
+      transition: all 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      height: 100%;
+    }
+
+    .sdg-item:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .sdg-logo {
+      width: 60px;
+      height: 60px;
+      object-fit: contain;
+      margin-bottom: 12px;
+      border-radius: 8px;
+      flex-shrink: 0;
+    }
+
+    .sdg-number {
+      font-size: 14px;
+      font-weight: 700;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      color: #ffffff;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .sdg-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 10px;
+      line-height: 1.4;
+      min-height: 44px;
+      max-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      width: 100%;
+      text-align: center;
+    }
+
+    .sdg-description {
+      font-size: 10px;
+      line-height: 1.5;
+      color: rgba(255, 255, 255, 0.7);
+      text-align: justify;
+      flex-grow: 1;
+      width: 100%;
+      margin-top: auto;
+    }
+
+    @media (max-width: 768px) {
+      .sdg-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .sdg-logo {
+        width: 60px;
+        height: 60px;
+      }
+    }
+
+    .features {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 40px;
+    }
+
+    .feature {
+      padding: 16px;
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+      transition: all 0.2s ease;
+    }
+
+    .feature:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.2);
+      transform: translateY(-4px);
+      box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+    }
+
+    .feature h3 {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-family: 'Orbitron', system-ui, sans-serif;
+      color: #ffffff;
+    }
+
+    .feature p {
+      font-size: 11px;
+      color: rgba(255, 255, 255, 0.6);
+      line-height: 1.5;
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 80px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">STRAVO</div>
+      <nav>
+        <a href="#about">About</a>
+        <a href="{{ url_for('home2_page') }}">Products</a>
+        <a href="{{ url_for('login') }}">Cart</a>
+        <a href="{{ url_for('login') }}">Wishlist</a>
+        <a href="{{ url_for('login') }}">Account</a>
+      </nav>
+    </header>
+
+    <div class="hero">
+      <h1>Discover Premium Fashion</h1>
+      <p>Style Earns Bravo</p>
+    </div>
+
+    <div id="about" class="about-section">
+      <div class="about-content">
+        <h2>About STRAVO</h2>
+        <p class="about-tagline">Style Earns Bravo</p>
+        <p class="about-text">
+          At STRAVO, we believe that fashion is more than just clothing—it's a statement of who you are. 
+          We curate premium apparel from the most talented sellers, bringing you collections that celebrate 
+          individuality and style. Every piece in our marketplace is handpicked to ensure quality, authenticity, 
+          and that perfect fit for your personal aesthetic.
+        </p>
+        <p class="about-text">
+          Whether you're looking for timeless classics or cutting-edge trends, STRAVO connects you with sellers 
+          who share our passion for excellence. We're committed to making fashion accessible, affordable, and 
+          absolutely worth your while.
+        </p>
+        <p class="about-mission">
+          <strong>Our Mission:</strong> Empower sellers and delight buyers through a curated fashion marketplace 
+          where style truly earns recognition.
+        </p>
+      </div>
+    </div>
+
+    <div class="sdg-section">
+      <div class="sdg-content">
+        <h2>Sustainable Development Goal (SDG) Alignment</h2>
+        <div class="sdg-grid">
+          <div class="sdg-item">
+            <img src="{{ url_for('static', filename='uploads/sdg_12.jpg') }}" alt="SDG 12" class="sdg-logo" />
+            <div class="sdg-number">SDG 12</div>
+            <div class="sdg-title">Responsible Consumption and Production</div>
+            <div class="sdg-description">
+              Core focus: promotes sustainable fashion and ethical buying. STRAVO encourages users to choose long-lasting, eco-friendly products and helps reduce fashion-related waste.
+            </div>
+          </div>
+          <div class="sdg-item">
+            <img src="{{ url_for('static', filename='uploads/sdg_13.jpg') }}" alt="SDG 13" class="sdg-logo" />
+            <div class="sdg-number">SDG 13</div>
+            <div class="sdg-title">Climate Action</div>
+            <div class="sdg-description">
+              Reduces pollution and waste from fast fashion. By promoting slow fashion and minimizing returns, STRAVO lowers carbon emissions linked to production and delivery.
+            </div>
+          </div>
+          <div class="sdg-item">
+            <img src="{{ url_for('static', filename='uploads/sdg_8.jpg') }}" alt="SDG 8" class="sdg-logo" />
+            <div class="sdg-number">SDG 8</div>
+            <div class="sdg-title">Decent Work and Economic Growth</div>
+            <div class="sdg-description">
+              Supports ethical labor and small sellers. The platform provides fair opportunities for local entrepreneurs and promotes transparency in sourcing practices.
+            </div>
+          </div>
+          <div class="sdg-item">
+            <img src="{{ url_for('static', filename='uploads/sdg_9.jpg') }}" alt="SDG 9" class="sdg-logo" />
+            <div class="sdg-number">SDG 9</div>
+            <div class="sdg-title">Industry, Innovation and Infrastructure</div>
+            <div class="sdg-description">
+              Uses tech to build sustainable e-commerce systems. STRAVO showcases how digital platforms can modernize fashion retail while supporting environmental goals.
+            </div>
+          </div>
+          <div class="sdg-item">
+            <img src="{{ url_for('static', filename='uploads/sdg_17.jpg') }}" alt="SDG 17" class="sdg-logo" />
+            <div class="sdg-number">SDG 17</div>
+            <div class="sdg-title">Partnerships for the Goals</div>
+            <div class="sdg-description">
+              Connects buyers, sellers, and riders in one platform. It fosters collaboration among stakeholders to promote shared responsibility and sustainable business models.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="features">
+      <div class="feature">
+        <h3>🛍️ Premium Selection</h3>
+        <p>Curated apparel from verified sellers</p>
+      </div>
+      <div class="feature">
+        <h3>✨ Quality First</h3>
+        <p>Every product meets our high standards</p>
+      </div>
+      <div class="feature">
+        <h3>🚀 Style Matters</h3>
+        <p>Fashion that makes a statement</p>
+      </div>
+    </div>
+
+    <!-- Contact Us Section -->
+    <div id="contact" style="background: linear-gradient(135deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.03) 100%); border: 1px solid rgba(255, 255, 255, 0.15); border-radius: 16px; padding: 40px 30px; margin: 40px 0 30px 0; text-align: center; scroll-margin-top: 100px;">
+      <h2 style="font-size: 26px; font-weight: 800; margin-bottom: 8px; letter-spacing: -0.5px;">Get in Touch</h2>
+      <p style="font-size: 12px; color: #999; margin-bottom: 24px; font-weight: 300;">Have questions? We'd love to hear from you.</p>
+      <div style="display: flex; justify-content: center; gap: 40px; flex-wrap: wrap;">
+        <div>
+          <h3 style="font-size: 10px; color: #666; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 2px; font-weight: 600;">Email</h3>
+          <a href="mailto:stravomensapparel@gmail.com" style="font-size: 12px; color: #fff; text-decoration: none; font-weight: 500; transition: color 0.2s;">stravomensapparel@gmail.com</a>
+        </div>
+        <div>
+          <h3 style="font-size: 10px; color: #666; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 2px; font-weight: 600;">Phone</h3>
+          <a href="tel:09636518437" style="font-size: 12px; color: #fff; text-decoration: none; font-weight: 500; transition: color 0.2s;">09636518437</a>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  {% include '_footer.html' %}
+</body>
+</html>

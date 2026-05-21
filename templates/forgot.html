@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>STRAVO • Forgot Password</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='forgot.css') }}?v=20250102" />
+  </head>
+  <body class="auth-theme">
+    <!-- Animated background slideshow (stylish men) -->
+    <div class="bg-slideshow" aria-hidden="true">
+      <div class="bg-slide" style="--i:0; background-image:url(&quot;{{ url_for('static', filename='images/MAN.jpg') }}&quot;);"></div>
+      <div class="bg-slide" style="--i:1; background-image:url(&quot;{{ url_for('static', filename='images/MAN1.jpg') }}&quot;);"></div>
+      <div class="bg-slide" style="--i:2; background-image:url(&quot;{{ url_for('static', filename='images/MAN2.jpg') }}&quot;);"></div>
+      <div class="bg-slide" style="--i:3; background-image:url(&quot;{{ url_for('static', filename='images/MAN3.jpg') }}&quot;);"></div>
+    </div>
+    <div class="auth-bg"></div>
+
+    <div class="auth-shell">
+      <div class="split stacked">
+        <!-- Top-centered Logo -->
+        <div class="logo-bar">
+          <div class="logo-wrap">
+            <img class="logo" src="{{ url_for('static', filename='images/logo.png') }}" alt="STRAVO" />
+          </div>
+        </div>
+
+        <!-- Forgot Password Panel -->
+        <section class="panel panel-login">
+        <h2>Forgot your password?</h2>
+        <p class="muted">Enter your email and we’ll send a 6‑digit code.</p>
+
+        {% if error %}
+          <div class="alert error">{{ error }}</div>
+        {% endif %}
+        {% if success %}
+          <div class="alert success">{{ success }}</div>
+        {% endif %}
+
+        <form method="post" action="{{ url_for('forgot_password_post') }}">
+          <!-- Role tabs -->
+          <div class="tabs" id="forgot-role-tabs">
+            {% set r = preselect_role or 'buyer' %}
+            <button class="tab {{ 'is-active' if r=='buyer' else '' }}" type="button" data-role="buyer">Buyer</button>
+            <button class="tab {{ 'is-active' if r=='seller' else '' }}" type="button" data-role="seller">Seller</button>
+            <button class="tab {{ 'is-active' if r=='rider' else '' }}" type="button" data-role="rider">Rider</button>
+          </div>
+          <input type="hidden" name="role" id="forgotRole" value="{{ preselect_role or 'buyer' }}" />
+
+          <label for="email">Email</label>
+          <input id="email" name="email" type="email" placeholder="you@email.com" value="{{ prefill_email or '' }}" />
+          <button type="submit">Send code</button>
+        </form>
+
+        {% if next_url %}
+          <div class="footer" style="margin-top:8px;">
+            <a href="{{ next_url }}">I have a code — Reset password</a>
+          </div>
+        {% endif %}
+        <div class="footer"><a href="{{ url_for('login') }}">Back to login</a></div>
+        </section>
+      </div>
+    </div>
+    <script>
+      (function(){
+        const tabs = document.querySelectorAll('#forgot-role-tabs .tab');
+        const hiddenRole = document.getElementById('forgotRole');
+        tabs.forEach(t=>t.addEventListener('click', function(){
+          tabs.forEach(x=>x.classList.remove('is-active'));
+          this.classList.add('is-active');
+          hiddenRole.value = this.dataset.role;
+        }));
+      })();
+    </script>
+  </body>
+  </html>
+
+

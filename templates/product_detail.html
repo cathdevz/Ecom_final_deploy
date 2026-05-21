@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+    <title>STRAVO • {{ product.product_name }}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Inter + Orbitron for techno/pixel vibe -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', filename='product_detail_header.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='product_detail.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='message_buyer.css') }}">
+</head>
+<body>
+
+
+    <div class="page-shell">
+      <!-- Header (matching seller shop) -->
+      <header class="site-header">
+        <div class="header-inner">
+          <div class="header-left">
+            <button id="backBtn" class="back-btn" aria-label="Go Back" title="Go Back">
+              ‹
+            </button>
+            <nav class="breadcrumb">
+              <a href="{{ url_for('home_page') }}">HOME</a>
+            </nav>
+          </div>
+          <div class="header-center">
+            <div class="logo">
+              <h1>STRAVO</h1>
+            </div>
+          </div>
+
+          <div class="header-actions">
+            <div class="search">
+              <svg class="search-icon" viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="1.5" />
+                <line x1="16.5" y1="16.5" x2="22" y2="22" stroke="currentColor" stroke-width="1.5" />
+              </svg>
+              <input id="productSearchInput" type="text" placeholder="Search" aria-label="Search" />
+            </div>
+            <a href="{{ url_for('cart_view') }}" class="icon-badge" aria-label="Cart">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="8" cy="21" r="1"></circle>
+                <circle cx="19" cy="21" r="1"></circle>
+                <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path>
+              </svg>
+              <span id="cart-count" class="badge">{{ cart_count or 0 }}</span>
+            </a>
+            <a href="{{ url_for('wishlist') }}" class="icon-badge" aria-label="Wishlist">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </svg>
+            </a>
+            <a href="{{ url_for('ongoing_orders') }}" class="icon-badge" aria-label="Account">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm8 8a8 8 0 0 0-16 0" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+              </svg>
+            </a>
+          </div>
+        </div>
+      </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="product-container">
+            <!-- Left Side - Images -->
+            <div class="product-images">
+                <div class="thumbnail-list">
+                    {% set gallery = images if images and images|length > 0 else [{'image_url': product.image_url}] %}
+                    {% for img in gallery %}
+                    <div class="thumbnail {% if loop.index0 == 0 %}active{% endif %}" data-image="{{ loop.index0 }}">
+                        {% if loop.index0 == 0 %}
+                        {# First thumbnail MUST match home page - always use product.image_url #}
+                        <img src="{{ product.image_url or 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=100&h=120&fit=crop' }}" alt="{{ product.product_name }}" data-primary="true">
+                        {% else %}
+                        <img src="{{ img.image_url or product.image_url or 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=100&h=120&fit=crop' }}" alt="{{ product.product_name }}">
+                        {% endif %}
+                    </div>
+                    {% endfor %}
+                </div>
+                
+                <div class="main-image-container">
+                    <div class="main-image">
+                        {% set main_img = product.image_url %}
+                        <img id="currentImage" src="{{ main_img or (images[0].image_url if images and images|length > 0 else 'https://images.unsplash.com/photo-1620799140408-edc6dcb6d633?w=600&h=700&fit=crop') }}?v={{ product.product_id }}" alt="{{ product.product_name }}">
+                                                <div class="carousel-indicator">
+                            <div class="indicator-progress" id="carouselProgress"></div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-image-container">
+                    <div class="detail-image">
+                        <img id="detailImage" src="{{ main_img or product.image_url or 'https://images.unsplash.com/photo-1620799139834-6b8f844fbe61?w=400&h=500&fit=crop' }}" alt="{{ product.product_name }}">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side - Product Info -->
+            <div class="product-info">
+                <div class="product-badge">NEW</div>
+                <h1 class="product-title">{{ product.product_name }}</h1>
+                <div class="product-price">₱{{ '%.2f'|format(product.price|float) }}</div>
+                
+                <!-- Product Rating -->
+                <div class="product-rating">
+                    {% set avg_rating = product.avg_rating if product.avg_rating is defined else 0.0 %}
+                    {% set review_count = product.review_count if product.review_count is defined else 0 %}
+                    {% set rating_int = avg_rating|round(0, 'floor')|int %}
+                    {% if review_count > 0 %}
+                    <div class="rating-stars-display">
+                        {% for i in range(5) %}
+                        <span class="star {% if i < rating_int %}filled{% endif %}">★</span>
+                        {% endfor %}
+                    </div>
+                    <span class="rating-value">{{ "%.1f"|format(avg_rating) }}</span>
+                    <span class="rating-count">({{ review_count }} review{{ 's' if review_count != 1 else '' }})</span>
+                    {% else %}
+                    <div class="rating-stars-display">
+                        {% for i in range(5) %}
+                        <span class="star">★</span>
+                        {% endfor %}
+                    </div>
+                    <span class="rating-value" style="color: rgba(255, 255, 255, 0.5);">No ratings yet</span>
+                    {% endif %}
+                </div>
+                
+                <div class="product-description">
+                    <p>{{ product.description or 'A premium product with excellent quality and style.' }}</p>
+                </div>
+
+                <div class="product-options">
+                    <div class="option-group">
+                        <div class="color-label-row">
+                            <span class="color-label-text">Color:</span>
+                            <span class="color-name-display" id="selectedColorName">
+                                {% if colors and colors|length > 0 %}{{ colors[0].color_name }}{% else %}Default{% endif %}
+                            </span>
+                        </div>
+                        <div class="limited-badge">Limited</div>
+                        <div class="color-options">
+                            {% if colors and colors|length > 0 %}
+                                {% for c in colors %}
+                                <button
+                                  class="color-option {% if loop.index0 == 0 %}active{% endif %}"
+                                  data-color-id="{{ c.color_id }}"
+                                  data-color-name="{{ c.color_name }}"
+                                  title="{{ c.color_name }}"
+
+                                >
+                                  {{ c.color_name }}
+                                </button>
+                                {% endfor %}
+                            {% else %}
+                                <button class="color-option active" data-color="default">Default</button>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <div class="option-group">
+                        <label class="option-label">Size</label>
+                        <div class="size-options">
+                            {% if sizes and sizes|length > 0 %}
+                                {% for s in sizes %}
+                                {% set disabled = (s.quantity|int) <= 0 %}
+                                <button
+                                  class="size-option {% if loop.index0 == 0 and not disabled %}active{% endif %}"
+                                  data-size-id="{{ s.size_id }}"
+                                  data-size="{{ s.size_name }}"
+                                  {% if disabled %}disabled aria-disabled="true"{% endif %}
+                                >
+                                  {{ s.size_name }}{% if disabled %} (Out){% else %} ({{ s.quantity }}){% endif %}
+                                </button>
+                                {% endfor %}
+                            {% else %}
+                                <button class="size-option active" data-size="default">Default</button>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                </div>
+
+                <div class="quantity-section">
+                    <label class="option-label">Quantity</label>
+                    <div class="quantity-controls">
+                        <button class="quantity-btn" id="decreaseQty">-</button>
+                        <input type="number" class="quantity-input" id="quantity" value="1" min="1" max="999">
+                        <button class="quantity-btn" id="increaseQty">+</button>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+      <div class="action-buttons-row">
+        <button class="add-to-cart-btn" id="addToCartBtn" data-product-id="{{ product.product_id }}">
+          <span class="btn-text"> Add to Cart</span>
+          <span class="btn-loading">Adding...</span>
+        </button>
+        <button type="button" class="checkout-btn" id="checkoutBtn" data-product-id="{{ product.product_id }}">Buy Now</button>
+        <button class="wishlist-btn" data-product-id="{{ product.product_id }}" data-initial-wishlisted="{{ '1' if is_wishlisted else '0' }}">{{ '❤️' if is_wishlisted else '♡' }}</button>
+      </div>
+    </div>
+
+                            </div>
+        </div>
+    </main>
+
+    <!-- Customer Reviews Section (First) -->
+    <section class="customer-reviews-section">
+        <div class="reviews-container">
+            <h2>Customer Reviews</h2>
+            <div class="rating-summary" id="pd-rating-summary"></div>
+            <div class="reviews-list" id="pd-reviews-list"></div>
+            <div class="reviews-footer">
+                <button class="load-more-btn" id="pd-load-more">Load More Reviews</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Seller Section (Second) -->
+    <section class="seller-section">
+        <div class="seller-container">
+            <a href="{{ url_for('seller_shop', seller_id=seller.seller_id) if seller and seller.seller_id else '#' }}" class="seller-card">
+                <img class="seller-card-avatar" src="{{ (seller.seller_avatar_url if seller and seller.seller_avatar_url else url_for('static', filename='images/web.png')) }}" alt="{{ (seller.seller_name if seller else 'Seller') }} avatar">
+                <div class="seller-card-info">
+                    <div class="seller-card-name">{{ (seller.seller_name if seller else 'Seller') }}</div>
+                    <div class="seller-card-location">📍 {{ (seller.seller_address if seller and seller.seller_address else 'Address not available') }}</div>
+                    
+                </div>
+                <div class="seller-card-stats">
+                    <div class="stat">
+                        {% set seller_rating = seller.seller_rating if seller and seller.seller_rating is not none else 0.0 %}
+                        {% if seller_rating > 0 %}
+                        <div class="stat-value">{{ "%.1f"|format(seller_rating) }}</div>
+                        {% else %}
+                        <div class="stat-value">N/A</div>
+                        {% endif %}
+                        <div class="stat-label">Rating</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-value">{{ (seller.product_count if seller and seller.product_count else 0) }}</div>
+                        <div class="stat-label">Products</div>
+                    </div>
+                </div>
+                <button class="seller-visit-btn">Visit</button>
+            </a>
+        </div>
+    </section>
+
+    <!-- Product Description Section (Last) -->
+    <section class="product-description-section">
+        <div class="description-container">
+            <h2>Product Details</h2>
+            <p>
+                {{ product.description or 'Experience the perfect blend of comfort and style with this premium product. Crafted from high-quality materials, it offers exceptional softness, breathability, and durability. The modern design features a tailored fit, making it ideal for various occasions.' }}
+            </p>
+        </div>
+    </section>
+
+    <!-- Enhanced Chat Widget -->
+    <div class="chat-widget">
+      <button class="chat-btn" id="chatSellerBtn" type="button" aria-label="Chat With Seller" data-seller-id="{{ seller.seller_id }}" data-seller-name="{{ seller.seller_name }}">
+        <span class="chat-icon-wrapper">
+          <svg class="chat-icon" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M21 11.5C21 16.75 16.75 21 11.5 21C10.39 21 9.32 20.82 8.32 20.48L3 22L4.52 16.68C4.18 15.68 4 14.61 4 13.5C4 8.25 8.25 4 13.5 4C18.75 4 23 8.25 23 13.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="9" cy="13" r="1" fill="currentColor"/>
+            <circle cx="13" cy="13" r="1" fill="currentColor"/>
+            <circle cx="17" cy="13" r="1" fill="currentColor"/>
+          </svg>
+          <span class="chat-pulse"></span>
+        </span>
+        <span class="chat-label">
+          <span class="chat-text">Chat With Seller</span>
+        </span>
+      </button>
+    </div>
+
+    <!-- Chat Widget (Buyer Messaging Component) -->
+    {% include '_message_buyer.html' %}
+
+  
+
+    
+    
+    <!-- Full Screen Image Modal -->
+    <script>
+    window.addEventListener('load', () => {
+        // Full screen modal function
+        function showFullScreen(imgSrc) {
+            const modal = document.createElement('div');
+            modal.style.position = 'fixed';
+            modal.style.top = '0';
+            modal.style.left = '0';
+            modal.style.width = '100vw';
+            modal.style.height = '100vh';
+            modal.style.background = 'rgba(0,0,0,0.9)';
+            modal.style.display = 'flex';
+            modal.style.alignItems = 'center';
+            modal.style.justifyContent = 'center';
+            modal.style.zIndex = '99999';
+            modal.style.cursor = 'pointer';
+            
+            const img = document.createElement('img');
+            img.style.maxWidth = '95vw';
+            img.style.maxHeight = '95vh';
+            img.style.objectFit = 'contain';
+            img.style.borderRadius = '8px';
+            img.src = imgSrc.replace(/w=\d+&h=\d+/, 'w=1200&h=1400'); // Get larger image
+            
+            modal.appendChild(img);
+            document.body.appendChild(modal);
+            
+            // Close on click
+            modal.onclick = () => modal.remove();
+        }
+        
+        // Add click listeners to all images
+        const mainImg = document.getElementById('currentImage');
+        const detailImg = document.getElementById('detailImage');
+        const thumbnails = document.querySelectorAll('.thumbnail img');
+        
+        // Main image clickable
+        if (mainImg) {
+            mainImg.style.cursor = 'zoom-in';
+            mainImg.onclick = (e) => { 
+                e.stopPropagation(); 
+                showFullScreen(mainImg.src); 
+            };
+        }
+        
+        // Detail image clickable
+        if (detailImg) {
+            detailImg.style.cursor = 'zoom-in';
+            detailImg.onclick = (e) => { 
+                e.stopPropagation(); 
+                showFullScreen(detailImg.src); 
+            };
+        }
+        
+        // Thumbnails clickable (all 4 small images)
+        thumbnails.forEach(thumb => {
+            thumb.style.cursor = 'zoom-in';
+            thumb.onclick = (e) => { 
+                e.stopPropagation(); 
+                showFullScreen(thumb.src); 
+            };
+        });
+    });
+    </script>
+    <!-- Page Scripts -->
+    <script id="productSellerData" type="application/json">{{ {
+        'seller_id': seller.seller_id if seller else None,
+        'seller_name': seller.seller_name if seller else 'Seller'
+      } | tojson }}</script>
+    <script>
+      (function(){
+        try {
+          var el = document.getElementById('productSellerData');
+          window.PRODUCT_SELLER = el ? JSON.parse(el.textContent || '{}') : {};
+        } catch (e) { window.PRODUCT_SELLER = {}; }
+      })();
+    </script>
+    <script src="{{ url_for('js_file', filename='message_buyer.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='message_count_realtime.js') }}"></script>
+    <script src="{{ url_for('js_file', filename='product_detail.js') }}"></script>
+    <script>
+      (function(){
+        var input = document.getElementById('productSearchInput');
+        if(!input) return;
+        var t;
+        function go(){
+          var v = (input.value || '').trim();
+          var base = "{{ url_for('search_page') }}";
+          if(v){ window.location.href = base + '?q=' + encodeURIComponent(v); }
+          else { window.location.href = base; }
+        }
+        input.addEventListener('input', function(){
+          clearTimeout(t);
+          t = setTimeout(go, 400);
+        });
+        input.addEventListener('keydown', function(e){
+          if(e.key === 'Enter') { e.preventDefault(); go(); }
+        });
+      })();
+    </script>
+    <script>
+      // Sync cart count across all pages using localStorage
+      (function() {
+        function updateCartCount() {
+          const data = localStorage.getItem('cart_count_updated');
+          if (data) {
+            try {
+              const parsed = JSON.parse(data);
+              const cartBadge = document.getElementById('cart-count');
+              if (cartBadge) {
+                cartBadge.textContent = parsed.count || 0;
+              }
+            } catch (e) {
+              console.error('Error parsing cart count from localStorage:', e);
+            }
+          }
+        }
+
+        // Listen for storage changes from other tabs/windows
+        window.addEventListener('storage', function(e) {
+          if (e.key === 'cart_count_updated') {
+            updateCartCount();
+          }
+        });
+
+        // Check on page load and also fetch fresh count from server
+        document.addEventListener('DOMContentLoaded', function() {
+          updateCartCount();
+          
+          // Also fetch the latest cart count from server to ensure accuracy
+          fetch('{{ url_for("cart_count_api") }}', {
+            method: 'GET',
+            credentials: 'same-origin',
+            headers: {
+              'Accept': 'application/json'
+            }
+          })
+          .then(response => response.json())
+          .then(data => {
+            if (data.cart_count !== undefined) {
+              const cartBadge = document.getElementById('cart-count');
+              if (cartBadge) {
+                cartBadge.textContent = data.cart_count;
+              }
+            }
+          })
+          .catch(error => console.error('Error fetching cart count:', error));
+        });
+      })();
+    </script>
+    <script>
+      // Back button functionality
+      (function() {
+        const backBtn = document.getElementById('backBtn');
+        if (backBtn) {
+          backBtn.addEventListener('click', function() {
+            window.history.back();
+          });
+        }
+      })();
+    </script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        // Replace logo with first letter of seller name if no profile image
+        const avatarImg = document.querySelector('.seller-card-avatar');
+        const sellerName = document.querySelector('.seller-card-name');
+        
+        if (avatarImg && sellerName) {
+          // Check if image is the default logo or web.png
+          const isDefaultLogo = avatarImg.src.includes('logo.png') || avatarImg.src.includes('web.png');
+          
+          if (isDefaultLogo) {
+            const initial = (sellerName.textContent || 'S').substring(0, 1).toUpperCase();
+            
+            // Create initial badge - square
+            const initialBadge = document.createElement('div');
+            initialBadge.style.cssText = `
+              width: 80px;
+              height: 80px;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              background: rgba(107, 114, 128, 0.8);
+              border-radius: 8px;
+              font-weight: 700;
+              font-size: 36px;
+              color: #ffffff;
+              flex-shrink: 0;
+            `;
+            initialBadge.textContent = initial;
+            
+            // Replace image with initial badge
+            avatarImg.replaceWith(initialBadge);
+          }
+        }
+      });
+    </script>
+    </div> <!-- Close page-shell -->
+</body>
+</html>

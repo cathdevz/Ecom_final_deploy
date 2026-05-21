@@ -1,0 +1,107 @@
+{% extends "seller_base.html" %}
+
+{% block title %}Seller Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='seller_dashboard.css') }}" />
+<style>
+  .search { display: none !important; }
+</style>
+{% endblock %}
+
+{% block header_title %}Seller Dashboard{% endblock %}
+
+{% block content %}
+
+<div class="dashboard-container">
+  <div class="stats-grid">
+    <a href="{{ url_for('seller_orders') }}" class="stat-card clickable">
+      <div class="stat-icon"><i class="bi bi-bag"></i></div>
+      <div class="stat-content">
+        <div class="stat-number">{{ total_orders or 0 }}</div>
+        <div class="stat-label">Total Orders</div>
+      </div>
+    </a>
+    <a href="{{ url_for('seller_products') }}" class="stat-card clickable">
+      <div class="stat-icon"><i class="bi bi-boxes"></i></div>
+      <div class="stat-content">
+        <div class="stat-number">{{ products_count or 0 }}</div>
+        <div class="stat-label">Products</div>
+      </div>
+    </a>
+    <a href="{{ url_for('seller_earnings') }}" class="stat-card clickable">
+      <div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
+      <div class="stat-content">
+        <div class="stat-number">₱{{ '%.2f' % (total_earnings or 0) }}</div>
+        <div class="stat-label">Total Earnings</div>
+      </div>
+    </a>
+    <a href="{{ url_for('seller_orders') }}" class="stat-card clickable">
+      <div class="stat-icon"><i class="bi bi-people"></i></div>
+      <div class="stat-content">
+        <div class="stat-number">{{ customers_count or 0 }}</div>
+        <div class="stat-label">Customers</div>
+      </div>
+    </a>
+  </div>
+  <div class="recent-orders">
+    <h3>Recent Orders</h3>
+    <div class="table-responsive">
+      <table class="recent-orders-table">
+        <thead>
+          <tr>
+            <th>Order</th>
+            <th>Customer</th>
+            <th>Items</th>
+            <th>Total</th>
+            <th>Date</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% if recent_orders and recent_orders|length > 0 %}
+          {% for o in recent_orders %}
+          <tr class="clickable-row" data-order-id="{{ o.order_id }}">
+            <td class="col-order">
+              <span class="order-id">#{{ o.order_no or o.order_id }}</span>
+              <span class="order-date">{{ o.created_at.strftime('%b %d, %Y %I:%M %p') if o.created_at else 'N/A' }}</span>
+            </td>
+            <td class="col-customer">
+              <span class="customer-name">{{ o.full_name or 'Customer' }}</span>
+              <span class="customer-id">ID: {{ o.customer_id or 'N/A' }}</span>
+            </td>
+            <td class="col-items">{{ o.total_items or 0 }}</td>
+            <td class="col-total">₱{{ '%.2f' % (o.total_amount or 0) }}</td>
+            <td class="col-date">
+              <span class="date">{{ o.created_at.strftime('%b %d, %Y') if o.created_at else 'N/A' }}</span>
+              <span class="time">{{ o.created_at.strftime('%I:%M %p') if o.created_at else '' }}</span>
+            </td>
+          </tr>
+          {% endfor %}
+          {% endif %}
+        </tbody>
+      </table>
+    </div>
+    {% if not recent_orders or recent_orders|length == 0 %}
+    <div class="recent-orders-empty">
+      <span>No recent orders</span>
+    </div>
+    {% endif %}
+  </div>
+</div>
+<script src="{{ url_for('js_file', filename='seller_orders.js') }}"></script>
+<script>
+  // Make table rows clickable
+  document.addEventListener('DOMContentLoaded', function() {
+    const rows = document.querySelectorAll('.clickable-row');
+    rows.forEach(row => {
+      row.style.cursor = 'pointer';
+      row.addEventListener('click', function() {
+        const orderId = this.getAttribute('data-order-id');
+        if (orderId && typeof openOrderDetails === 'function') {
+          openOrderDetails(orderId);
+        }
+      });
+    });
+  });
+</script>
+{% endblock %}

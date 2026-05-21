@@ -1,0 +1,445 @@
+@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;800&display=swap');
+* {
+  box-sizing: border-box;
+}
+html, body {
+  height: 100%;
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+  color: #F5F9F8;
+  overflow-x: hidden;
+  overflow-y: auto; /* allow scrolling like login */
+  background-attachment: fixed;
+}
+/* Hide scrollbar but keep scroll behavior */
+body { -ms-overflow-style: none; scrollbar-width: none; }
+body::-webkit-scrollbar { display: none; }
+/* Split container (two columns) */
+.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100%;
+  position: relative;
+  width: 1120px;
+  max-width: 96vw;
+  margin: 0 auto;
+}
+
+/* Stacked variant: logo on top, panel below */
+.split.stacked {
+  width: min(680px, 96vw);
+  max-width: 96vw;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+}
+.split.stacked > * { min-height: initial; }
+.logo-bar { width: 100%; display: flex; justify-content: center; align-items: center; padding: 16px 0 6px; }
+
+.split::before, .split::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(40px);
+  opacity: .25;
+  pointer-events: none;
+}
+
+.split::before {
+  width: 340px;
+  height: 340px;
+  left: -120px;
+  top: 80px;
+  background: linear-gradient(140deg, #d3d3d3, #ececec);
+  animation: float1 13s ease-in-out infinite;
+}
+
+.split::after {
+  width: 420px;
+  height: 420px;
+  right: -160px;
+  bottom: -80px;
+  background: linear-gradient(140deg, #dcdcdc, #ffffff);
+  animation: float2 15s ease-in-out infinite;
+}
+
+.billboard {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  padding: 40px;
+  text-align: center;
+  will-change: transform, opacity;
+  transform: translateX(-20px);
+  opacity: 0;
+}
+
+.logo-bar .logo {
+  width: 320px;
+  max-width: 80%;
+  height: auto;
+  display: block;
+  margin: 28px auto 22px;
+  object-fit: contain;
+  filter: 
+    invert(1)
+    brightness(2)
+    contrast(1.3)
+    saturate(0.8)
+    drop-shadow(0 0 15px rgba(248, 246, 246, 0.956))
+    drop-shadow(0 0 25px rgba(255, 255, 255, 0.96));
+  transition: filter 0.3s ease, transform 0.3s ease;
+  animation: logoGlow 3s ease-in-out infinite;
+}
+
+/* ensure .logo-wrap uses same base as login for consistency */
+.logo-wrap { --logo-w: 420px; }
+
+.logo-bar .logo:hover {
+  filter: 
+    invert(1)
+    brightness(2.1)
+    contrast(1.35)
+    saturate(0.85)
+    drop-shadow(0 0 20px rgb(247, 246, 246))
+    drop-shadow(0 0 35px rgb(255, 255, 255));
+  transform: scale(1.05);
+}
+
+@keyframes logoGlow {
+  0%, 100% {
+    filter: 
+      invert(1)
+      brightness(2)
+      contrast(1.3)
+      saturate(0.8)
+      drop-shadow(0 0 15px rgba(255,255,255,0.5))
+      drop-shadow(0 0 25px rgba(255,255,255,0.3));
+  }
+  50% {
+    filter: 
+      invert(1)
+      brightness(2.05)
+      contrast(1.32)
+      saturate(0.82)
+      drop-shadow(0 0 18px rgba(255,255,255,0.52))
+      drop-shadow(0 0 30px rgba(255,255,255,0.33));
+  }
+}
+
+.brand {
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: .22em;
+  font-size: 40px;
+}
+
+/* Panel logo inside create account container */
+.panel-logo {
+  width: 180px;
+  max-width: 60%;
+  height: auto;
+  margin: 0 auto 8px;
+  display: block;
+  filter: drop-shadow(0 8px 26px rgba(255, 255, 255, 0.2));
+  animation: riseIn .5s ease both .05s;
+}
+
+.tag {
+  color: #5f6b73;
+  margin-top: 6px;
+}
+
+/* Panel */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-self: center;
+  justify-self: center;
+  background: transparent;
+  backdrop-filter: blur(8px) saturate(1.05);
+  border-radius: 16px;
+  padding: 30px 28px 28px 28px;
+  width: min(620px, 94%);
+  border: 1px solid rgba(255,255,255,0.16);
+  box-shadow: 0 18px 48px rgba(0,0,0,.32);
+  position: relative;
+  animation: none;
+  will-change: auto;
+  transform: none;
+  opacity: 1;
+  color: rgba(255,255,255,.95);
+}
+/* Ensure heading/subtitle spacing mirrors login */
+.panel > h2 { margin-bottom: 8px; }
+.panel > .muted { margin-bottom: 12px; }
+.panel::before {
+  content: "";
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: -2px;
+  height: 6px;
+  border-radius: 6px;
+  background: linear-gradient(90deg,#111,#777);
+  opacity: .2;
+}
+
+/* Tabs */
+.tabs {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 10px;
+  padding: 6px;
+  backdrop-filter: blur(8px);
+}
+
+.tab {
+  flex: 1;
+  text-align: center;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255,255,255,.85);
+  font-weight: 700;
+  letter-spacing: .2px;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform .12s ease, box-shadow .12s ease, background .12s ease, color .12s ease;
+}
+.tab:hover { background: rgba(255,255,255,.08); transform: translateY(-1px); }
+.tab.is-active { background: rgba(255,255,255,.14); color: #fff; border:1px solid rgba(255,255,255,.22); }
+/* Underline accent in grayscale */
+.tab.is-active::after { display:none; }
+
+/* Tab Content */
+.tab-content {
+  display: none;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity .25s ease, transform .25s ease;
+}
+.tab-content.is-active {
+  display: block;
+  opacity: 1;
+  transform: translateY(0);
+}
+.form-grid { display:grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.form-grid.row-3 { grid-template-columns: 1fr 1fr 1fr; }
+.form-grid.row-4 { grid-template-columns: repeat(4, 1fr); }
+.form-grid .full { grid-column: 1 / -1; }
+.form-grid .third { grid-column: span 1; }
+.form-grid .half { grid-column: span 1; }
+.form-grid .auto { width: 100%; }
+
+h2 {
+  margin: 0 0 6px 0;
+  text-align: center;
+  font: 700 20px 'Playfair Display', 'Inter', system-ui, serif;
+  letter-spacing: 0.2px;
+}
+
+.muted { color: rgba(255,255,255,.85); font-size: 12px; margin-bottom: 10px; text-align: center; font-weight: 400; }
+
+/* Form */
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+label {
+  font-weight: 700;
+  font-size: 11px;
+}
+
+input, select {
+  height: 32px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.08);
+  padding: 0 12px;
+  font-size: 13px;
+  width: 100%;
+  color: rgba(255, 255, 255, 0.9);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05), 0 6px 14px rgba(0,0,0,.08);
+  transition: border-color .2s, box-shadow .2s, transform .15s ease;
+}
+
+input[type="file"] {
+  padding: 6px 16px;
+}
+
+input::placeholder {
+  color: rgba(255, 255, 255, 0.4);
+}
+
+select {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+select option {
+  background: #1a1a1a;
+  color: #ffffff;
+}
+
+input:focus, select:focus {
+  outline: none;
+  border-color: rgba(255,255,255,.3);
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: 0 0 0 4px rgba(255,255,255,.08), inset 0 1px 0 rgba(255,255,255,.1), 0 10px 20px rgba(0,0,0,.14);
+  transform: translateY(-1px);
+}
+/* Button */
+button {
+  display: block;         /* makes the button behave like a block element */
+  margin: 3px auto;      /* centers it horizontally */
+  height: 36px;
+  border: 0;
+  border-radius: 24px;
+  background: linear-gradient(180deg,#111,#222);
+  color: #fff;
+  font-weight: 800;
+  letter-spacing: .2px;
+  cursor: pointer;
+  width: 80%;
+  font-size: 13px;
+  box-shadow: 0 10px 22px rgba(0,0,0,.14), 0 16px 30px rgba(0,0,0,.18);
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease, filter .15s ease;
+}
+
+button:hover {
+  background: linear-gradient(180deg,#000,#181818);
+  transform: translateY(-1px);
+  box-shadow: 0 16px 32px rgba(0,0,0,.18);
+}
+button:active { transform: translateY(0); filter: brightness(.95); }
+
+/* Footer */
+.footer {
+  margin-top: 10px;
+  text-align: center;
+}
+.footer a {
+  text-decoration: none;
+}
+
+/* Make the login link a unique white pill button */
+.footer .login-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111111;
+  font-weight: 900;
+  letter-spacing: .2px;
+  border: 0;
+  box-shadow: 0 10px 22px rgba(0,0,0,.18);
+  transition: transform .15s ease, box-shadow .15s ease, background .15s ease, color .15s ease, border-color .15s ease;
+}
+.footer .login-link::after { content: "→"; transition: transform .2s ease; }
+.footer .login-link:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 32px rgba(0,0,0,.22);
+  color: #111111;
+  text-decoration: none;
+}
+.footer .login-link:hover::after { transform: translateX(2px); }
+.footer .login-link:active { transform: translateY(0); }
+
+.footer a:hover {
+  text-decoration: underline;
+}
+
+/* Responsive */
+@media (max-width: 860px) {
+  .split {
+    grid-template-columns: 1fr;
+  }
+  .billboard {
+    padding: 28px 20px;
+  }
+  .panel {
+    margin: 12px auto;
+  }
+  .form-grid,
+  .form-grid.row-3,
+  .form-grid.row-4 { grid-template-columns: 1fr; }
+}
+
+/* Trigger loaded state */
+body.is-loaded .billboard,
+body.is-loaded .panel {
+  transform: translateX(0);
+  opacity: 1;
+  transition: transform .6s ease, opacity .6s ease;
+}
+body.is-loaded .panel { transition-delay: .08s; }
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .billboard, .panel { transform: none !important; opacity: 1 !important; animation: none !important; }
+}
+
+/* Animations */
+@keyframes bgShift { 0% { background-position: 0% 0%; } 100% { background-position: 100% 100%; } }
+@keyframes float1 { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(12px,-8px,0) scale(1.02);} 100% { transform: translate3d(0,0,0) scale(1);} }
+@keyframes float2 { 0% { transform: translate3d(0,0,0) scale(1); } 50% { transform: translate3d(-14px,10px,0) scale(.99);} 100% { transform: translate3d(0,0,0) scale(1);} }
+@keyframes panelIn { from { opacity: 0; transform: translateY(12px) scale(.985);} to { opacity: 1; transform: translateY(0) scale(1);} }
+@keyframes slideIn { from { transform: scaleX(0); opacity: 0;} to { transform: scaleX(1); opacity: 1;} }
+@keyframes riseIn { from { opacity: 0; transform: translateY(8px) scale(.98);} to { opacity: 1; transform: translateY(0) scale(1);} }
+
+/* Subtle breathing to bring the logo to life, matching login */
+@keyframes breathe { 0%,100%{ transform: translateY(0) scale(1);} 50%{ transform: translateY(-2px) scale(1.012);} }
+
+/* ---- Auth theme + background (same as login) ---- */
+/* BACKGROUND - Dark grayscale gradient with subtle diagonal bands */
+.auth-theme { 
+  background: 
+    /* Upper diagonal band (curves downward from top-left) */
+    radial-gradient(ellipse 1400px 300px at 20% 25%, rgba(50,50,50,0.3) 0%, rgba(40,40,40,0.15) 20%, transparent 50%),
+    /* Lower diagonal band (curves upward from bottom-left) */
+    radial-gradient(ellipse 1300px 280px at 25% 75%, rgba(45,45,45,0.25) 0%, rgba(35,35,35,0.1) 22%, transparent 52%),
+    /* Dark base with subtle gradient */
+    linear-gradient(135deg, #000000 0%, #050505 20%, #0a0a0a 50%, #050505 80%, #000000 100%);
+  background-size: 100% 100%;
+  color: #F5F9F8; 
+  min-height: 100vh;
+}
+
+.auth-bg { 
+  position: fixed; 
+  inset: 0; 
+  pointer-events: none; 
+  background: 
+    /* Subtle additional highlights for depth */
+    radial-gradient(ellipse 600px 200px at 15% 30%, rgba(40,40,40,0.1) 0%, transparent 40%),
+    radial-gradient(ellipse 550px 180px at 20% 70%, rgba(35,35,35,0.08) 0%, transparent 38%);
+  z-index: -1;
+}
+
+/* Hide slideshow */
+.bg-slideshow { display: none; }
+.bg-slide { display: none; }
+
+/* ---- Page transition for navigating to login ---- */
+.split { transform: translateX(0); opacity: 1; transition: transform .35s cubic-bezier(.22,.61,.36,1), opacity .35s ease, filter .35s ease; }
+body.slide-out-to-right .split { transform: translateX(60px) scale(.985); opacity: 0; filter: blur(4px); }
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .bg-slide { animation: none !important; }
+}

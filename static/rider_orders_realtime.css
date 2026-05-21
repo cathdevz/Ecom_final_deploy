@@ -1,0 +1,206 @@
+/* Rider Orders Real-Time Notifications */
+
+/* Badge Styling */
+#new-rider-orders-badge {
+    position: fixed;
+    top: 20px;
+    right: 20px;
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 700;
+    font-size: 18px;
+    z-index: 8888;
+    box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4), 
+                0 0 0 4px rgba(239, 68, 68, 0.1);
+    animation: pulse-badge 2s infinite;
+}
+
+#new-rider-orders-badge.pulse {
+    animation: pulse-badge 2s infinite;
+}
+
+@keyframes pulse-badge {
+    0%, 100% {
+        transform: scale(1);
+        box-shadow: 0 4px 12px rgba(239, 68, 68, 0.4), 
+                    0 0 0 4px rgba(239, 68, 68, 0.1);
+    }
+    50% {
+        transform: scale(1.1);
+        box-shadow: 0 4px 20px rgba(239, 68, 68, 0.6), 
+                    0 0 0 8px rgba(239, 68, 68, 0.15);
+    }
+}
+
+/* Toast Notification Styling */
+.rider-order-notification-toast {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15),
+                0 0 1px rgba(0, 0, 0, 0.1);
+    max-width: 380px;
+    width: 100%;
+    z-index: 9000;
+    overflow: hidden;
+    border-left: 4px solid #ef4444;
+    transform: translateX(500px);
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.rider-order-notification-toast.show {
+    transform: translateX(0);
+}
+
+.notification-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 20px;
+    background: linear-gradient(135deg, #fef2f2 0%, #fef5f5 100%);
+    border-bottom: 1px solid #fee2e2;
+}
+
+.notification-title {
+    font-weight: 700;
+    font-size: 16px;
+    color: #991b1b;
+    margin: 0;
+}
+
+.notification-close {
+    background: none;
+    border: none;
+    font-size: 24px;
+    color: #dc2626;
+    cursor: pointer;
+    padding: 0;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 6px;
+    transition: all 0.2s;
+}
+
+.notification-close:hover {
+    background: rgba(220, 38, 38, 0.1);
+    color: #991b1b;
+}
+
+.notification-body {
+    padding: 16px 20px;
+}
+
+.notification-message {
+    font-size: 14px;
+    color: #4b5563;
+    margin-bottom: 12px;
+    font-weight: 500;
+}
+
+.notification-orders {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.notification-order-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    padding: 8px;
+    background: #fafafa;
+    border-radius: 6px;
+}
+
+.order-number {
+    font-weight: 600;
+    color: #1f2937;
+}
+
+.order-items {
+    color: #6b7280;
+    font-size: 12px;
+}
+
+.notification-more {
+    text-align: center;
+    font-size: 12px;
+    color: #9ca3af;
+    padding: 4px 0;
+    font-style: italic;
+}
+
+/* Mobile Responsive */
+@media (max-width: 640px) {
+    #new-rider-orders-badge {
+        top: 16px;
+        right: 16px;
+        width: 42px;
+        height: 42px;
+        font-size: 16px;
+    }
+
+    .rider-order-notification-toast {
+        bottom: 16px;
+        right: 16px;
+        left: 16px;
+        max-width: none;
+        width: auto;
+    }
+
+    .notification-header {
+        padding: 12px 16px;
+    }
+
+    .notification-title {
+        font-size: 14px;
+    }
+
+    .notification-body {
+        padding: 12px 16px;
+    }
+
+    .notification-close {
+        width: 28px;
+        height: 28px;
+        font-size: 20px;
+    }
+}
+
+/* Animation keyframes */
+@keyframes slideInRight {
+    from {
+        transform: translateX(500px);
+        opacity: 0;
+    }
+    to {
+        transform: translateX(0);
+        opacity: 1;
+    }
+}
+
+@keyframes slideOutRight {
+    from {
+        transform: translateX(0);
+        opacity: 1;
+    }
+    to {
+        transform: translateX(500px);
+        opacity: 0;
+    }
+}

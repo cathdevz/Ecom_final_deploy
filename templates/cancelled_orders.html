@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cancelled Orders</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700;800&family=Orbitron:wght@500;700;800&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='cancelled_orders.css') }}?v={{ range(1, 1000000) | random }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='message_buyer.css') }}?v={{ range(1, 1000000) | random }}" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='buyer_popup_styles.css') }}?v={{ range(1, 1000000) | random }}" />
+  </head>
+  <body>
+    <div class="orders-app">
+      <aside class="sidebar">
+        <div class="me" onclick="window.location.href='{{ url_for('buyer_settings') }}';">
+          <div class="avatar"><img src="{{ buyer_avatar_url or url_for('static', filename='images/logo.png') }}" alt="Avatar"></div>
+          <div class="id">
+            <div class="name" id="order-name">{{ buyer_name or 'Buyer' }}</div>
+            <div class="handle">{{ buyer_email or '' }}</div>
+          </div>
+        </div>
+        <div class="section-title">My Purchases</div>
+        <div class="separator"></div>
+        <nav class="menu">
+          <a class="menu-item" href="{{ url_for('home_page') }}"><i class="bi bi-house"></i> Home</a>
+          <a class="menu-item" href="{{ url_for('ongoing_orders') }}"><span class="icon-ongoing"><i class="bi bi-truck"></i><span class="motion-lines"></span></span> Ongoing</a>
+          <a class="menu-item" href="{{ url_for('completed_orders') }}"><span class="icon-completed"><i class="bi bi-truck"></i><i class="bi bi-check-circle"></i></span> Completed</a>
+          <a class="menu-item is-active" href="{{ url_for('cancelled_orders') }}"><span class="icon-cancelled"><i class="bi bi-box"></i><i class="bi bi-x-circle"></i></span> Cancelled</a>
+        </nav>
+        <div class="separator separator-start"></div>
+        <div class="separator separator-bottom"></div>
+        <div class="bottom">
+          <a href="{{ url_for('buyer_settings') }}" class="menu-item"><i class="bi bi-gear"></i> Settings</a>
+          <a href="{{ url_for('logout') }}" class="menu-item" data-logout="true"><i class="bi bi-box-arrow-right"></i> Log Out</a>
+        </div>
+      </aside>
+
+      <main class="content">
+        <header class="toolbar">
+          <button class="back-btn" aria-label="Back" title="Back" onclick="history.back();">
+            <svg viewBox="0 0 24 24" width="18" height="18" xmlns="http://www.w3.org/2000/svg" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="15 18 9 12 15 6"></polyline>
+            </svg>
+          </button>
+          <h1>Cancelled Orders</h1>
+          <div class="search">
+            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor"/><line x1="16.5" y1="16.5" x2="22" y2="22" stroke="currentColor"/></svg>
+            <input aria-label="Search orders" placeholder="Search" />
+          </div>
+          <div class="brand"><img src="{{ url_for('static', filename='images/logo.png') }}" alt="Stravo" /></div>
+        </header>
+
+        <div class="tabs">
+          <button class="tab">Ongoing</button>
+          <button class="tab">Completed</button>
+          <button class="tab is-active">Cancelled</button>
+        </div>
+
+        <section class="cancelled-orders" id="cancelled-orders"></section>
+        <div class="modal" id="orderModal" aria-hidden="true">
+          <div class="modal-dialog">
+            <div class="modal-header">
+              <h2 id="orderModalTitle">Order Details</h2>
+              <button class="modal-close" id="orderModalClose" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body" id="orderModalBody"></div>
+            <div class="modal-footer" id="orderModalFooter"></div>
+          </div>
+          <div class="modal-backdrop" id="orderModalBackdrop"></div>
+        </div>
+        <!-- Review Modal -->
+        <div class="modal" id="reviewModal" aria-hidden="true">
+          <div class="modal-dialog">
+            <div class="modal-header">
+              <h2 id="reviewModalTitle">Rate Your Products</h2>
+              <button class="modal-close" id="reviewModalClose" aria-label="Close">×</button>
+            </div>
+            <div class="modal-body" id="reviewModalBody"></div>
+            <div class="modal-footer" id="reviewModalFooter"></div>
+          </div>
+          <div class="modal-backdrop" id="reviewModalBackdrop"></div>
+        </div>
+      </main>
+    </div>
+    <!-- Include Chat Window -->
+    {% include '_message_buyer.html' %}
+    <script src="{{ url_for('js_file', filename='logout_modal.js') }}?v={{ range(1, 1000000) | random }}"></script>
+    <script src="{{ url_for('js_file', filename='buyer_popup_utils.js') }}?v={{ range(1, 1000000) | random }}"></script>
+    <script src="{{ url_for('js_file', filename='order.js') }}?v={{ range(1, 1000000) | random }}"></script>
+    <script src="{{ url_for('js_file', filename='message_buyer.js') }}?v={{ range(1, 1000000) | random }}"></script>
+    <script src="{{ url_for('js_file', filename='buyer_cancelled_orders.js') }}?v={{ range(1, 1000000) | random }}"></script>
+    <script src="{{ url_for('js_file', filename='buyer_menu_navigation.js') }}?v={{ range(1, 1000000) | random }}"></script>
+    <script>
+      document.addEventListener('DOMContentLoaded', function() {
+        // Replace logo with first letter of buyer name if no profile image
+        const avatarImg = document.querySelector('.sidebar .avatar img');
+        const buyerName = document.querySelector('.sidebar .name');
+        
+        if (avatarImg && buyerName) {
+          // Check if image is the default logo
+          const isDefaultLogo = avatarImg.src.includes('logo.png');
+          
+          if (isDefaultLogo) {
+            const initial = (buyerName.textContent || 'B').substring(0, 1).toUpperCase();
+            const avatarDiv = avatarImg.parentElement;
+            
+            // Create initial badge
+            const initialBadge = document.createElement('div');
+            initialBadge.style.cssText = `
+              width: 100%;
+              height: 100%;
+              display: flex;
+              align-items: center;
+              justify-content: center;
+              background: rgba(107, 114, 128, 0.8);
+              border-radius: 50%;
+              font-weight: 700;
+              font-size: 16px;
+              color: #ffffff;
+              border: 1px solid rgba(255, 255, 255, 0.2);
+            `;
+            initialBadge.textContent = initial;
+            
+            // Replace image with initial badge
+            avatarDiv.innerHTML = '';
+            avatarDiv.appendChild(initialBadge);
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

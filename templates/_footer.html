@@ -1,0 +1,62 @@
+<!-- Footer -->
+<footer class="footer" style="background: #1a1a1a; color: #fff; padding: 40px 20px; margin-top: 60px; border-top: 1px solid #333; position: relative; z-index: 10;">
+    <div style="max-width: 1200px; margin: 0 auto;">
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 40px; margin-bottom: 40px;">
+            <!-- About -->
+            <div>
+                <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">About STRAVO</h4>
+                <p style="font-size: 14px; color: #aaa; line-height: 1.6;">
+                    STRAVO is your trusted online marketplace for quality products. We connect buyers and sellers to create a seamless shopping experience.
+                </p>
+            </div>
+
+            <!-- Quick Links -->
+            <div>
+                <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Quick Links</h4>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    <li style="margin-bottom: 8px;"><a href="{% if is_authenticated %}{{ url_for('home_page') }}{% else %}{{ url_for('home2_page') }}{% endif %}" style="color: #aaa; text-decoration: none; font-size: 14px;">Home</a></li>
+                    <li style="margin-bottom: 8px;"><a href="{% if is_authenticated %}{{ url_for('search_page') }}{% else %}{{ url_for('search2_page') }}{% endif %}" style="color: #aaa; text-decoration: none; font-size: 14px;">Shop</a></li>
+                    <li style="margin-bottom: 8px;"><a href="{% if is_authenticated %}{{ url_for('wishlist') }}{% else %}{{ url_for('home2_page') }}{% endif %}" style="color: #aaa; text-decoration: none; font-size: 14px;">Wishlist</a></li>
+                    <li style="margin-bottom: 8px;"><a href="{% if is_authenticated %}{{ url_for('cart_view') }}{% else %}{{ url_for('home2_page') }}{% endif %}" style="color: #aaa; text-decoration: none; font-size: 14px;">Cart</a></li>
+                    {% if not is_authenticated %}<li style="margin-bottom: 8px;"><a href="{{ url_for('login') }}" style="color: #aaa; text-decoration: none; font-size: 14px;">Login</a></li>{% endif %}
+                </ul>
+            </div>
+
+            <!-- Support -->
+            <div>
+                <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Support</h4>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    <li style="margin-bottom: 8px;"><a href="{% if is_authenticated %}{{ url_for('home_temp') }}#contact{% else %}{{ url_for('home_temp2') }}#contact{% endif %}" style="color: #aaa; text-decoration: none; font-size: 14px;">Contact Us</a></li>
+                    <li style="margin-bottom: 8px;"><a href="#" style="color: #aaa; text-decoration: none; font-size: 14px;">FAQ</a></li>
+                    <li style="margin-bottom: 8px;"><a href="#" style="color: #aaa; text-decoration: none; font-size: 14px;">Shipping Info</a></li>
+                    <li style="margin-bottom: 8px;"><a href="#" style="color: #aaa; text-decoration: none; font-size: 14px;">Returns</a></li>
+                </ul>
+            </div>
+
+            <!-- Legal -->
+            <div>
+                <h4 style="font-size: 16px; font-weight: 600; margin-bottom: 16px;">Legal</h4>
+                <ul style="list-style: none; padding: 0; margin: 0;">
+                    <li style="margin-bottom: 8px;"><a href="#" style="color: #aaa; text-decoration: none; font-size: 14px;">Privacy Policy</a></li>
+                    <li style="margin-bottom: 8px;"><a href="#" style="color: #aaa; text-decoration: none; font-size: 14px;">Terms of Service</a></li>
+                    <li style="margin-bottom: 8px;"><a href="#" style="color: #aaa; text-decoration: none; font-size: 14px;">Cookie Policy</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Bottom Section -->
+        <div style="border-top: 1px solid #333; padding-top: 20px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 20px;">
+            <p style="font-size: 13px; color: #666; margin: 0;">
+                &copy; 2025 STRAVO. All rights reserved.
+            </p>
+            <div style="display: flex; gap: 16px;">
+                <a href="#" style="color: #aaa; text-decoration: none; font-size: 14px;">Facebook</a>
+                <a href="#" style="color: #aaa; text-decoration: none; font-size: 14px;">Twitter</a>
+                <a href="#" style="color: #aaa; text-decoration: none; font-size: 14px;">Instagram</a>
+            </div>
+        </div>
+    </div>
+</footer>
+
+<!-- Realtime Message Count Updater -->
+<script src="{{ url_for('js_file', filename='message_count_realtime.js') }}"></script>

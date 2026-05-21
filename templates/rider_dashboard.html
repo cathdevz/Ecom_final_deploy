@@ -1,0 +1,105 @@
+{% extends "rider_base.html" %}
+
+{% block title %}Rider Dashboard{% endblock %}
+
+{% block header_title %}Rider Dashboard{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{{ url_for('static', filename='rider_dashboard.css') }}" />
+<style>
+  .search { display: none !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<!-- Real-time New Orders Badge -->
+
+
+<div class="dashboard-container">
+          <div class="stats-grid">
+            <div class="stat-card">
+              <div class="stat-icon"><i class="bi bi-truck"></i></div>
+              <div class="stat-content">
+                <div class="stat-number" id="totalDeliveriesNumber">0</div>
+                <div class="stat-label">Total Deliveries</div>
+                <div class="stat-loading" id="totalDeliveriesLoading" style="display: none;">
+                  <i class="bi bi-arrow-repeat"></i>
+                </div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="bi bi-clock"></i></div>
+              <div class="stat-content">
+                <div class="stat-number" id="activeDeliveriesNumber">0</div>
+                <div class="stat-label">Active Deliveries</div>
+                <div class="stat-loading" id="activeDeliveriesLoading" style="display: none;">
+                  <i class="bi bi-arrow-repeat"></i>
+                </div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="bi bi-currency-dollar"></i></div>
+              <div class="stat-content">
+                <div class="stat-number" id="totalEarningsNumber">₱0</div>
+                <div class="stat-label">Total Earnings</div>
+                <div class="stat-loading" id="totalEarningsLoading" style="display: none;">
+                  <i class="bi bi-arrow-repeat"></i>
+                </div>
+              </div>
+            </div>
+            <div class="stat-card">
+              <div class="stat-icon"><i class="bi bi-calendar-day"></i></div>
+              <div class="stat-content">
+                <div class="stat-number" id="todayEarningsNumber">₱0</div>
+                <div class="stat-label">Today's Earnings</div>
+                <div class="stat-loading" id="todayEarningsLoading" style="display: none;">
+                  <i class="bi bi-arrow-repeat"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="available-orders-card stat-card" onclick="goToOrders()" style="cursor: pointer;">
+            <div class="stat-icon">
+              <i class="bi bi-bell"></i>
+            </div>
+            <div class="stat-content" style="flex: 1;">
+              <div class="stat-number" id="availableOrdersCount">0</div>
+              <div class="stat-label">Available Orders</div>
+              <div class="stat-loading" id="availableOrdersLoading" style="display: none;">
+                <i class="bi bi-arrow-repeat"></i>
+              </div>
+              <div style="font-size: 11px; color: rgba(255, 255, 255, 0.7); margin-top: 4px; font-family: 'Inter', sans-serif;">Click to view and accept orders</div>
+            </div>
+            <div class="stat-icon" style="width: 40px; height: 40px; font-size: 18px;">
+              <i class="bi bi-chevron-right"></i>
+            </div>
+          </div>
+          <div class="recent-orders">
+            <h3>Recent Deliveries</h3>
+            <div class="table-loading" id="recentDeliveriesLoading" style="display: none;">
+              <i class="bi bi-arrow-repeat"></i> Loading...
+            </div>
+            <div class="table-responsive" id="recentDeliveriesWrap" style="display:none;">
+              <table class="recent-orders-table">
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Date</th>
+                  </tr>
+                </thead>
+                <tbody id="recentDeliveriesBody"></tbody>
+              </table>
+            </div>
+            <div class="recent-orders-empty" id="recentDeliveriesEmpty">
+              <span>No recent deliveries</span>
+            </div>
+          </div>
+        </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('js_file', filename='rider_dashboard.js') }}"></script>
+{% endblock %}
